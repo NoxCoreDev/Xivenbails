@@ -18,6 +18,7 @@ const statusRecipients = (process.env.STATUS_RECIPIENTS ?? '').split(',').map(va
 const richMessages = new Map<string, { remoteJid: string; fromMe: true; id: string }>()
 let reconnecting = false
 const menuImageUrl = 'https://files.catbox.moe/4mcyvj.jpg'
+const channelUrl = 'https://whatsapp.com/channel/0029VbDIn9u47Xe6gf8JxP3c'
 
 type AnyMessage = proto.IWebMessageInfo & { message?: any }
 type TestSocket = ReturnType<typeof makeWASocket>
@@ -65,7 +66,19 @@ const reply = (sock: TestSocket, jid: string, message: AnyMessage, text: string)
 
 const sendRichMenu = async (sock: TestSocket, jid: string) => {
 	const response_id = crypto.randomUUID()
-	const text = '{{NGA}}XazepysK{{/NGA}}\n'
+	const uptime = Math.floor(process.uptime())
+	const uptimeText = `${Math.floor(uptime / 3600)}h ${Math.floor((uptime % 3600) / 60)}m ${uptime % 60}s`
+	const text = [
+		'╭─〔 XIVENBAILS BOT 〕─╮',
+		`│ User    : ${jid}`,
+		'│ Prefix  : none ( ! accepté )',
+		'│ Version : Xivenbails main',
+		`│ Uptime  : ${uptimeText}`,
+		'│ Dev     : NoxCoreDev',
+		'╰────────────────────╯',
+		'',
+		'Choisis une commande dans le bouton Commands.'
+	].join('\n')
 	const inline_entities = [{
 		key: 'NGA',
 		metadata: {
@@ -88,9 +101,9 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 						__typename: 'GenAIMarkdownTextUXPrimitive'
 					},
 					{
-						cta_text: "Chanel",
+						cta_text: 'Channel',
 						cta_type: 'OPEN_URL',
-						cta_url: 'https://whatsapp.com/channel/0029VbDIn9u47Xe6gf8JxP3c',
+						cta_url: channelUrl,
 						__typename: 'GenAIFooterActionPrimitive'
 					}
 				]
@@ -161,8 +174,8 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 				{ id: 'd2x', component: 'Text', text: 'Speed check' }, { id: 'div2', component: 'Divider' }, { id: 'd2', component: 'Divider' },
 				{ id: 'foot', component: 'Text', text: 'Developed by - The synC', variant: 'caption' },
 				{ id: 'btnRow', component: 'Row', justify: 'spaceEvenly', children: ['btn1', 'btn2'] }, { id: 'btn1Label', component: 'Text', text: '1st-Channel' },
-				{ id: 'btn1', component: 'Button', child: 'btn1Label', variant: 'primary', action: { call: 'openUrl', args: { url: 'https://t.me/DasyncH' } } },
-				{ id: 'btn2Label', component: 'Text', text: '2nd-Channel' }, { id: 'btn2', component: 'Button', child: 'btn2Label', variant: 'primary', action: { call: 'openUrl', args: { url: 'https://whatsapp.com/channel/0029VbDIn9u47Xe6gf8JxP3c' } } }
+				{ id: 'btn1', component: 'Button', child: 'btn1Label', variant: 'primary', action: { call: 'openUrl', args: { url: channelUrl } } },
+				{ id: 'btn2Label', component: 'Text', text: 'Channel' }, { id: 'btn2', component: 'Button', child: 'btn2Label', variant: 'primary', action: { call: 'openUrl', args: { url: channelUrl } } }
 			]
 		}
 	}
@@ -170,10 +183,47 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 	const msg = {
 		interactiveMessage: {
 			header: { imageMessage, hasMediaAttachment: true },
-			bloksWidget: { type: 'im_a2ui', data: JSON.stringify(surface), fallback: 'Noxcoredev'},
+				bloksWidget: { type: 'im_a2ui', data: JSON.stringify(surface), fallback: 'Noxcoredev' },
+				nativeFlowMessage: {
+					messageParamsJson: JSON.stringify({ limited_time_offer: { text: 'Channel', url: channelUrl, copy_code: 'Xivenbails', expiration_time: Date.now() * 1000 } }),
+					buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: 'Commands', sections: [{ title: 'Available Commands', rows: [{ title: 'menu', description: 'Rich menu', id: 'menu' }, { title: 'ping', description: 'Speed check', id: 'ping' }] }] }) }]
+			}
+		}
+	}
+	await sock.relayMessage(jid, msg as any, {})
+}
+
+const sendInteractiveCommandMenu = async (sock: TestSocket, jid: string) => {
+	const { imageMessage } = await prepareWAMessageMedia({ image: { url: menuImageUrl } }, { upload: sock.waUploadToServer })
+	const uptime = Math.floor(process.uptime())
+	const uptimeText = `${Math.floor(uptime / 3600)}h ${Math.floor((uptime % 3600) / 60)}m ${uptime % 60}s`
+	const body = [
+		'╭─〔 XIVENBAILS 〕─╮',
+		`│ User: ${jid}`,
+		'│ Prefix: none / !',
+		'│ Version: Xivenbails main',
+		`│ Uptime: ${uptimeText}`,
+		'│ Dev: NoxCoreDev',
+		'╰─────────────────╯'
+	].join('\n')
+	const rows = [
+		['menu', 'Afficher le menu rich'],
+		['menu2', 'Afficher le menu interactif'],
+		['ping', 'Tester la latence'],
+		['html <h1>Test</h1>', 'Tester HTML rich'],
+		['rich', 'Tester GenAI rich'],
+		['help', 'Afficher toutes les commandes']
+	].map(([id, description]) => ({ title: id, description, id }))
+	const msg = {
+		interactiveMessage: {
+			header: { title: 'Xivenbails', imageMessage, hasMediaAttachment: true },
+			body: { text: body },
+			footer: { text: 'NoxCoreDev • WhatsApp base rich' },
 			nativeFlowMessage: {
-				messageParamsJson: JSON.stringify({ limited_time_offer: { text: 'WaChannel', url: 'https://whatsapp.com/channel/0029VbDIn9u47Xe6gf8JxP3c', copy_code: '@Xiven/baileys', expiration_time: Date.now() * 1000 } }),
-				buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: 'testing', sections: [{ title: 'Available Commands', rows: [{ title: '.menu', description: 'Rich menu', id: '.menu' }, { title: '.ping', description: 'Speed check', id: '.ping' }] }] }) }]
+				buttons: [
+					{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: 'Commands', sections: [{ title: 'Commandes du bot', rows }] }) },
+					{ name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Channel', url: channelUrl }) }
+				]
 			}
 		}
 	}
@@ -213,8 +263,8 @@ const start = async (): Promise<void> => {
 			try {
 				switch (command) {
 					case 'help': case 'h': await sendHelp(sock, jid); break
-					case 'menu': await sendRichMenu(sock, jid); break
-					case 'menu2': await sendA2uiMenu(sock, jid); break
+					case 'menu': await sendRichMenu(sock, jid); await sendInteractiveCommandMenu(sock, jid); break
+					case 'menu2': await sendInteractiveCommandMenu(sock, jid); break
 					case 'ping': { const started = Date.now(); await reply(sock, jid, message, `Pong! ${Date.now() - started}ms`); break }
 					case 'html': await sock.sendHtml(jid, args.join(' ') || '<h1>HTML OK</h1><p>Xivenbails</p>'); break
 					case 'rich': { const sent = await sock.sendRich(jid, { text: 'Chargement…', editrich: { delay: 1200, title: 'Xivenbails', html: '<p>Rich OK</p>', footer: 'test bot' } }); richMessages.set(jid, sent.key as { remoteJid: string; fromMe: true; id: string }); break }

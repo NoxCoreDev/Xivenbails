@@ -82,8 +82,8 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 	const inline_entities = [{
 		key: 'NGA',
 		metadata: {
-			latex_expression: 'Noxcoredev,
-			latex_image: { url: 'https://files.catbox.moe/599dfp.jpg', width: 400, height: 400 },
+			latex_expression: 'Noxcoredev',
+			latex_image: { url: menuImageUrl, width: 400, height: 400 },
 			font_height: 83.333,
 			padding: 15,
 			__typename: 'GenAILatexItem'
@@ -115,8 +115,8 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 				__typename: 'GenAISingleLayoutViewModel',
 				primitive: {
 					__typename: 'GenAIImagePrimitive',
-					preview_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpg', url: 'https://files.catbox.moe/599dfp.jpg' },
-					full_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpg', url: 'https://files.catbox.moe/599dfp.jpg' }
+					preview_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpeg', url: menuImageUrl },
+					full_image: { __typename: 'GenAIMediaItem', mime_type: 'image/jpeg', url: menuImageUrl }
 				}
 			}
 		},

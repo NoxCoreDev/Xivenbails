@@ -55140,6 +55140,7 @@ export const proto = $root.proto = (() => {
             InteractiveMessage.prototype.header = null;
             InteractiveMessage.prototype.body = null;
             InteractiveMessage.prototype.footer = null;
+            InteractiveMessage.prototype.bloksWidget = null;
             InteractiveMessage.prototype.contextInfo = null;
             InteractiveMessage.prototype.urlTrackingMap = null;
             InteractiveMessage.prototype.shopStorefrontMessage = null;
@@ -55164,6 +55165,12 @@ export const proto = $root.proto = (() => {
             // Virtual OneOf for proto3 optional field
             Object.defineProperty(InteractiveMessage.prototype, "_footer", {
                 get: $util.oneOfGetter($oneOfFields = ["footer"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(InteractiveMessage.prototype, "_bloksWidget", {
+                get: $util.oneOfGetter($oneOfFields = ["bloksWidget"]),
                 set: $util.oneOfSetter($oneOfFields)
             });
 
@@ -55209,6 +55216,8 @@ export const proto = $root.proto = (() => {
                     $root.proto.Message.InteractiveMessage.NativeFlowMessage.encode(m.nativeFlowMessage, w.uint32(50).fork(), q + 1).ldelim();
                 if (m.carouselMessage != null && Object.hasOwnProperty.call(m, "carouselMessage"))
                     $root.proto.Message.InteractiveMessage.CarouselMessage.encode(m.carouselMessage, w.uint32(58).fork(), q + 1).ldelim();
+                if (m.bloksWidget != null && Object.hasOwnProperty.call(m, "bloksWidget"))
+                    $root.proto.Message.InteractiveMessage.BloksWidget.encode(m.bloksWidget, w.uint32(66).fork(), q + 1).ldelim();
                 if (m.contextInfo != null && Object.hasOwnProperty.call(m, "contextInfo"))
                     $root.proto.ContextInfo.encode(m.contextInfo, w.uint32(122).fork(), q + 1).ldelim();
                 if (m.urlTrackingMap != null && Object.hasOwnProperty.call(m, "urlTrackingMap"))
@@ -55249,6 +55258,10 @@ export const proto = $root.proto = (() => {
                         }
                     case 3: {
                             m.footer = $root.proto.Message.InteractiveMessage.Footer.decode(r, r.uint32(), undefined, n + 1);
+                            break;
+                        }
+                    case 8: {
+                            m.bloksWidget = $root.proto.Message.InteractiveMessage.BloksWidget.decode(r, r.uint32(), undefined, n + 1);
                             break;
                         }
                     case 15: {
@@ -55312,6 +55325,11 @@ export const proto = $root.proto = (() => {
                     if (!$util.isObject(d.footer))
                         throw TypeError(".proto.Message.InteractiveMessage.footer: object expected");
                     m.footer = $root.proto.Message.InteractiveMessage.Footer.fromObject(d.footer, n + 1);
+                }
+                if (d.bloksWidget != null) {
+                    if (!$util.isObject(d.bloksWidget))
+                        throw TypeError(".proto.Message.InteractiveMessage.bloksWidget: object expected");
+                    m.bloksWidget = $root.proto.Message.InteractiveMessage.BloksWidget.fromObject(d.bloksWidget, n + 1);
                 }
                 if (d.contextInfo != null) {
                     if (!$util.isObject(d.contextInfo))
@@ -55389,6 +55407,11 @@ export const proto = $root.proto = (() => {
                     if (o.oneofs)
                         d.interactiveMessage = "carouselMessage";
                 }
+                if (m.bloksWidget != null && Object.hasOwnProperty.call(m, "bloksWidget")) {
+                    d.bloksWidget = $root.proto.Message.InteractiveMessage.BloksWidget.toObject(m.bloksWidget, o, q + 1);
+                    if (o.oneofs)
+                        d._bloksWidget = "bloksWidget";
+                }
                 if (m.contextInfo != null && Object.hasOwnProperty.call(m, "contextInfo")) {
                     d.contextInfo = $root.proto.ContextInfo.toObject(m.contextInfo, o, q + 1);
                     if (o.oneofs)
@@ -55412,6 +55435,190 @@ export const proto = $root.proto = (() => {
                 }
                 return typeUrlPrefix + "/proto.Message.InteractiveMessage";
             };
+
+            InteractiveMessage.BloksWidget = (function() {
+
+                function BloksWidget(p) {
+                    if (p)
+                        for (var ks = Object.keys(p), i = 0; i < ks.length; ++i)
+                            if (p[ks[i]] != null && ks[i] !== "__proto__")
+                                this[ks[i]] = p[ks[i]];
+                }
+
+                BloksWidget.prototype.uuid = null;
+                BloksWidget.prototype.data = null;
+                BloksWidget.prototype.type = null;
+                BloksWidget.prototype.fallback = null;
+
+                let $oneOfFields;
+
+                // Virtual OneOf for proto3 optional field
+                Object.defineProperty(BloksWidget.prototype, "_uuid", {
+                    get: $util.oneOfGetter($oneOfFields = ["uuid"]),
+                    set: $util.oneOfSetter($oneOfFields)
+                });
+
+                // Virtual OneOf for proto3 optional field
+                Object.defineProperty(BloksWidget.prototype, "_data", {
+                    get: $util.oneOfGetter($oneOfFields = ["data"]),
+                    set: $util.oneOfSetter($oneOfFields)
+                });
+
+                // Virtual OneOf for proto3 optional field
+                Object.defineProperty(BloksWidget.prototype, "_type", {
+                    get: $util.oneOfGetter($oneOfFields = ["type"]),
+                    set: $util.oneOfSetter($oneOfFields)
+                });
+
+                // Virtual OneOf for proto3 optional field
+                Object.defineProperty(BloksWidget.prototype, "_fallback", {
+                    get: $util.oneOfGetter($oneOfFields = ["fallback"]),
+                    set: $util.oneOfSetter($oneOfFields)
+                });
+
+                BloksWidget.create = function create(properties) {
+                    return new BloksWidget(properties);
+                };
+
+                BloksWidget.encode = function encode(m, w, q) {
+                    if (!w)
+                        w = $Writer.create();
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
+                    if (m.uuid != null && Object.hasOwnProperty.call(m, "uuid"))
+                        w.uint32(10).string(m.uuid);
+                    if (m.data != null && Object.hasOwnProperty.call(m, "data"))
+                        w.uint32(18).string(m.data);
+                    if (m.type != null && Object.hasOwnProperty.call(m, "type"))
+                        w.uint32(26).string(m.type);
+                    if (m.fallback != null && Object.hasOwnProperty.call(m, "fallback"))
+                        w.uint32(34).string(m.fallback);
+                    return w;
+                };
+
+                BloksWidget.decode = function decode(r, l, e, n) {
+                    if (!(r instanceof $Reader))
+                        r = $Reader.create(r);
+                    if (n === undefined)
+                        n = 0;
+                    if (n > $Reader.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    var c, m;
+                    if (l === undefined)
+                        c = r.len;
+                    else {
+                        c = r.pos + l;
+                        if (c > r.len)
+                            throw RangeError("index out of range");
+                        l = r.len;
+                        r.len = c;
+                    }
+                    m = new $root.proto.Message.InteractiveMessage.BloksWidget();
+                    while (r.pos < c) {
+                        var t = r.uint32();
+                        if (t === e)
+                            break;
+                        switch (t >>> 3) {
+                        case 1: {
+                                m.uuid = r.string();
+                                break;
+                            }
+                        case 2: {
+                                m.data = r.string();
+                                break;
+                            }
+                        case 3: {
+                                m.type = r.string();
+                                break;
+                            }
+                        case 4: {
+                                m.fallback = r.string();
+                                break;
+                            }
+                        default:
+                            r.skipType(t & 7, n);
+                            break;
+                        }
+                    }
+                    if (l !== undefined) {
+                        if (r.pos !== c)
+                            throw RangeError("index out of range");
+                        r.len = l;
+                    }
+                    return m;
+                };
+
+                BloksWidget.fromObject = function fromObject(d, n) {
+                    if (d instanceof $root.proto.Message.InteractiveMessage.BloksWidget)
+                        return d;
+                    if (!$util.isObject(d))
+                        throw TypeError(".proto.Message.InteractiveMessage.BloksWidget: object expected");
+                    if (n === undefined)
+                        n = 0;
+                    if (n > $util.recursionLimit)
+                        throw Error("maximum nesting depth exceeded");
+                    var m = new $root.proto.Message.InteractiveMessage.BloksWidget();
+                    if (d.uuid != null) {
+                        m.uuid = String(d.uuid);
+                    }
+                    if (d.data != null) {
+                        m.data = String(d.data);
+                    }
+                    if (d.type != null) {
+                        m.type = String(d.type);
+                    }
+                    if (d.fallback != null) {
+                        m.fallback = String(d.fallback);
+                    }
+                    return m;
+                };
+
+                BloksWidget.toObject = function toObject(m, o, q) {
+                    if (!o)
+                        o = {};
+                    if (q === undefined)
+                        q = 0;
+                    if (q > $util.recursionLimit)
+                        throw Error("max depth exceeded");
+                    var d = {};
+                    if (m.uuid != null && Object.hasOwnProperty.call(m, "uuid")) {
+                        d.uuid = m.uuid;
+                        if (o.oneofs)
+                            d._uuid = "uuid";
+                    }
+                    if (m.data != null && Object.hasOwnProperty.call(m, "data")) {
+                        d.data = m.data;
+                        if (o.oneofs)
+                            d._data = "data";
+                    }
+                    if (m.type != null && Object.hasOwnProperty.call(m, "type")) {
+                        d.type = m.type;
+                        if (o.oneofs)
+                            d._type = "type";
+                    }
+                    if (m.fallback != null && Object.hasOwnProperty.call(m, "fallback")) {
+                        d.fallback = m.fallback;
+                        if (o.oneofs)
+                            d._fallback = "fallback";
+                    }
+                    return d;
+                };
+
+                BloksWidget.prototype.toJSON = function toJSON() {
+                    return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+                };
+
+                BloksWidget.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                    if (typeUrlPrefix === undefined) {
+                        typeUrlPrefix = "type.googleapis.com";
+                    }
+                    return typeUrlPrefix + "/proto.Message.InteractiveMessage.BloksWidget";
+                };
+
+                return BloksWidget;
+            })();
 
             InteractiveMessage.Body = (function() {
 

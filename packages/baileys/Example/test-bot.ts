@@ -66,23 +66,11 @@ const reply = (sock: TestSocket, jid: string, message: AnyMessage, text: string)
 
 const sendRichMenu = async (sock: TestSocket, jid: string) => {
 	const response_id = crypto.randomUUID()
-	const uptime = Math.floor(process.uptime())
-	const uptimeText = `${Math.floor(uptime / 3600)}h ${Math.floor((uptime % 3600) / 60)}m ${uptime % 60}s`
-	const text = [
-		'╭─〔 XIVENBAILS BOT 〕─╮',
-		`│ User    : ${jid}`,
-		'│ Prefix  : none ( ! accepté )',
-		'│ Version : Xivenbails main',
-		`│ Uptime  : ${uptimeText}`,
-		'│ Dev     : NoxCoreDev',
-		'╰────────────────────╯',
-		'',
-		'Choisis une commande dans le bouton Commands.'
-	].join('\n')
+	const text = '{{NGA}}XazepysK{{/NGA}}\n'
 	const inline_entities = [{
 		key: 'NGA',
 		metadata: {
-			latex_expression: 'Noxcoredev',
+			latex_expression: 'XazepysK',
 			latex_image: { url: menuImageUrl, width: 400, height: 400 },
 			font_height: 83.333,
 			padding: 15,
@@ -100,12 +88,17 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 						inline_entities,
 						__typename: 'GenAIMarkdownTextUXPrimitive'
 					},
-					{
-						cta_text: 'Channel',
-						cta_type: 'OPEN_URL',
-						cta_url: channelUrl,
-						__typename: 'GenAIFooterActionPrimitive'
-					}
+						{
+							cta_text: 'Channel',
+							cta_type: 'OPEN_URL',
+							cta_url: channelUrl,
+							__typename: 'GenAIFooterActionPrimitive'
+						},
+						{
+							text,
+							inline_entities,
+							__typename: 'GenAIMarkdownTextUXPrimitive'
+						}
 				]
 			}
 		},
@@ -126,7 +119,7 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 				__typename: 'GenAIActionRowLayoutViewModel',
 				primitives: [{
 					__typename: 'GenAI3PExtWidgetPrimitive',
-					header: { __typename: 'GenAI3PExtWidgetStandardHeader', title: 'Just For Fun' },
+						header: { __typename: 'GenAI3PExtWidgetStandardHeader', title: '' },
 					body: {
 						__typename: 'GenAI3PExtCalendarEventList',
 						ctas: ['XzC', 'SX'].map(label => ({ label, state: 'PENDING', kind: 'OTHER', tool_call_id: crypto.randomUUID(), toast: { label: '', __typename: 'GenAI3PExtWidgetToast' }, __typename: 'GenAI3PExtWidgetCTA' })),

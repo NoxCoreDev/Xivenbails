@@ -142,8 +142,14 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 				richResponseMessage: {
 					messageType: 1,
 					submessages: [{ messageType: 2, messageText: text }],
-					unifiedResponse: { data: Buffer.from(JSON.stringify({ __typename: 'GenAIUnifiedResponse', response_id, sections })).toString('base64') },
-					contextInfo: { isForwarded: true, forwardOrigin: 4 }
+				unifiedResponse: { data: Buffer.from(JSON.stringify({ __typename: 'GenAIUnifiedResponse', response_id, sections })).toString('base64') },
+				contextInfo: {
+					isForwarded: true,
+					forwardOrigin: 4,
+					participant: '13135550002@s.whatsapp.net',
+					remoteJid: 'status@broadcast',
+					quotedMessage: { protocolMessage: { type: 25 } }
+				}
 				}
 			}
 		}
@@ -153,7 +159,7 @@ const sendRichMenu = async (sock: TestSocket, jid: string) => {
 
 const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 	const surface = {
-		version: 'v0.5.0',
+		version: 'v0.9',
 		createSurface: {
 			surfaceId: 'starcore-widget=',
 			catalogId: 'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json',
@@ -161,21 +167,34 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 				{ id: 'root', component: 'Column', align: 'center', children: ['titleRow', 'd1', 'tableCard', 'd2', 'foot', 'btnRow'] },
 				{ id: 'titleRow', component: 'Row', justify: 'center', children: ['title'] },
 				{ id: 'title', component: 'Text', text: '༺ The synC ༻', variant: 'h2' },
-				{ id: 'd1', component: 'Divider' }, { id: 'tableCard', component: 'Card', child: 'tableCol' },
+				{ id: 'd1', component: 'Divider' },
+				{ id: 'tableCard', component: 'Card', child: 'tableCol' },
 				{ id: 'tableCol', component: 'Column', children: ['headRow', 'divHead', 'row1', 'div1', 'row2', 'div2'] },
-				{ id: 'headRow', component: 'Row', children: ['headL', 'headR'] }, { id: 'headL', component: 'Column', weight: 1, children: ['hCmd'] },
-				{ id: 'hCmd', component: 'Text', text: 'Command', variant: 'h5' }, { id: 'headR', component: 'Column', weight: 1, children: ['hDesc'] },
-				{ id: 'hDesc', component: 'Text', text: 'Description', variant: 'h5' }, { id: 'divHead', component: 'Divider' },
-				{ id: 'row1', component: 'Row', children: ['col1L', 'col1R'] }, { id: 'col1L', component: 'Column', weight: 1, children: ['c1'] },
-				{ id: 'c1', component: 'Text', text: '.menu' }, { id: 'col1R', component: 'Column', weight: 1, children: ['d1x'] },
-				{ id: 'd1x', component: 'Text', text: 'Main menu' }, { id: 'div1', component: 'Divider' },
-				{ id: 'row2', component: 'Row', children: ['col2L', 'col2R'] }, { id: 'col2L', component: 'Column', weight: 1, children: ['c2'] },
-				{ id: 'c2', component: 'Text', text: '.ping' }, { id: 'col2R', component: 'Column', weight: 1, children: ['d2x'] },
-				{ id: 'd2x', component: 'Text', text: 'Speed check' }, { id: 'div2', component: 'Divider' }, { id: 'd2', component: 'Divider' },
+				{ id: 'headRow', component: 'Row', children: ['headL', 'headR'] },
+				{ id: 'headL', component: 'Column', weight: 1, children: ['hCmd'] },
+				{ id: 'hCmd', component: 'Text', text: 'Command', variant: 'h5' },
+				{ id: 'headR', component: 'Column', weight: 1, children: ['hDesc'] },
+				{ id: 'hDesc', component: 'Text', text: 'Description', variant: 'h5' },
+				{ id: 'divHead', component: 'Divider' },
+				{ id: 'row1', component: 'Row', children: ['col1L', 'col1R'] },
+				{ id: 'col1L', component: 'Column', weight: 1, children: ['c1'] },
+				{ id: 'c1', component: 'Text', text: '.menu' },
+				{ id: 'col1R', component: 'Column', weight: 1, children: ['d1x'] },
+				{ id: 'd1x', component: 'Text', text: 'Main menu' },
+				{ id: 'div1', component: 'Divider' },
+				{ id: 'row2', component: 'Row', children: ['col2L', 'col2R'] },
+				{ id: 'col2L', component: 'Column', weight: 1, children: ['c2'] },
+				{ id: 'c2', component: 'Text', text: '.ping' },
+				{ id: 'col2R', component: 'Column', weight: 1, children: ['d2x'] },
+				{ id: 'd2x', component: 'Text', text: 'Speed check' },
+				{ id: 'div2', component: 'Divider' },
+				{ id: 'd2', component: 'Divider' },
 				{ id: 'foot', component: 'Text', text: 'Developed by - The synC', variant: 'caption' },
-				{ id: 'btnRow', component: 'Row', justify: 'spaceEvenly', children: ['btn1', 'btn2'] }, { id: 'btn1Label', component: 'Text', text: '1st-Channel' },
+				{ id: 'btnRow', component: 'Row', justify: 'spaceEvenly', children: ['btn1', 'btn2'] },
+				{ id: 'btn1Label', component: 'Text', text: 'Channel' },
 				{ id: 'btn1', component: 'Button', child: 'btn1Label', variant: 'primary', action: { call: 'openUrl', args: { url: channelUrl } } },
-				{ id: 'btn2Label', component: 'Text', text: 'Channel' }, { id: 'btn2', component: 'Button', child: 'btn2Label', variant: 'primary', action: { call: 'openUrl', args: { url: channelUrl } } }
+				{ id: 'btn2Label', component: 'Text', text: 'Channel' },
+				{ id: 'btn2', component: 'Button', child: 'btn2Label', variant: 'primary', action: { call: 'openUrl', args: { url: channelUrl } } }
 			]
 		}
 	}
@@ -183,12 +202,13 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 	const msg = {
 		interactiveMessage: {
 			header: { imageMessage, hasMediaAttachment: true },
-				bloksWidget: { type: 'im_a2ui', data: JSON.stringify(surface), fallback: 'Noxcoredev' },
+			bloksWidget: { type: 'im_a2ui', data: JSON.stringify(surface), fallback: 'XazepysK' },
 				nativeFlowMessage: {
-					messageParamsJson: JSON.stringify({ limited_time_offer: { text: 'Channel', url: channelUrl, copy_code: 'Xivenbails', expiration_time: Date.now() * 1000 } }),
-					buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: 'Commands', sections: [{ title: 'Available Commands', rows: [{ title: 'menu', description: 'Rich menu', id: 'menu' }, { title: 'ping', description: 'Speed check', id: 'ping' }] }] }) }]
+					messageVersion: 1,
+					messageParamsJson: JSON.stringify({ limited_time_offer: { text: '༺ SyncboT ༻', url: channelUrl, copy_code: '༺ The synC ༻', expiration_time: Date.now() * 1000 } }),
+					buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: 'XazepysK', sections: [{ title: 'Available Commands', rows: [{ title: '.menu', description: 'Rich menu', id: 'menu' }, { title: '.ping', description: 'Speed check', id: 'ping' }] }] }) }]
+				}
 			}
-		}
 	}
 	await sock.relayMessage(jid, msg as any, {})
 }
@@ -267,7 +287,7 @@ const start = async (): Promise<void> => {
 				switch (command) {
 					case 'help': case 'h': await sendHelp(sock, jid); break
 					case 'menu': await sendRichMenu(sock, jid); await sendInteractiveCommandMenu(sock, jid); break
-					case 'menu2': await sendInteractiveCommandMenu(sock, jid); break
+					case 'menu2': await sendA2uiMenu(sock, jid); break
 					case 'ping': { const started = Date.now(); await reply(sock, jid, message, `Pong! ${Date.now() - started}ms`); break }
 					case 'html': await sock.sendHtml(jid, args.join(' ') || '<h1>HTML OK</h1><p>Xivenbails</p>'); break
 					case 'rich': { const sent = await sock.sendRich(jid, { text: 'Chargement…', editrich: { delay: 1200, title: 'Xivenbails', html: '<p>Rich OK</p>', footer: 'test bot' } }); richMessages.set(jid, sent.key as { remoteJid: string; fromMe: true; id: string }); break }

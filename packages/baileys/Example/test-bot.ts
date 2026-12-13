@@ -197,13 +197,13 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 			header: { imageMessage, hasMediaAttachment: true },
 			bloksWidget: { type: 'im_a2ui', data: JSON.stringify(surface), fallback: 'XazepysK' },
 				nativeFlowMessage: {
-					messageVersion: 1,
 					messageParamsJson: JSON.stringify({ limited_time_offer: { text: '༺ SyncboT ༻', url: channelUrl, copy_code: '༺ The synC ༻', expiration_time: Date.now() * 1000 } }),
 					buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: 'XazepysK', sections: [{ title: 'Available Commands', rows: [{ title: '.menu', description: 'Rich menu', id: 'menu' }, { title: '.ping', description: 'Speed check', id: 'ping' }] }] }) }]
 				}
 			}
 	}
-	await sock.relayMessage(jid, msg as any, {})
+	const generated = generateWAMessageFromContent(jid, msg as any, {})
+	await sock.relayMessage(jid, generated.message, { messageId: generated.key.id! })
 }
 
 const sendInteractiveCommandMenu = async (sock: TestSocket, jid: string) => {

@@ -274,9 +274,10 @@ const start = async (): Promise<void> => {
 			const jid = message.key.remoteJid
 			const text = textFromMessage(message).trim()
 			if (!jid || !text) continue
-			const [rawCommand, ...args] = text.split(/\s+/)
-			const command = rawCommand.replace(/^[!,.]/, '').toLowerCase()
-			try {
+				const [rawCommand, ...args] = text.split(/\s+/)
+				const command = rawCommand.replace(/^[!,.]/, '').toLowerCase()
+				logger.info({ type, command, jid, fromMe: message.key.fromMe }, 'test bot command received')
+				try {
 				switch (command) {
 					case 'help': case 'h': await sendHelp(sock, jid); break
 					case 'menu': await sendRichMenu(sock, jid); break
@@ -301,7 +302,10 @@ const start = async (): Promise<void> => {
 					case 'newsletter-list': { const newsletterJid = args[0]; if (!newsletterJid?.endsWith('@newsletter')) throw new Error('JID newsletter attendu'); const result = await sock.getNewsletterStatuses(newsletterJid, { count: 10 }); await reply(sock, jid, message, `Statuts trouvés: ${result.statuses.length}`); break }
 					default: await reply(sock, jid, message, 'Commande inconnue. Utilise !help.')
 				}
-			} catch (error) { logger.error({ err: error, command, jid }, 'test bot command failed'); await reply(sock, jid, message, `Erreur: ${error instanceof Error ? error.message : String(error)}`) }
+				} catch (error) {
+					logger.error({ err: error, command, jid }, 'test bot command failed')
+					await reply(sock, jid, message, `Erreur: ${error instanceof Error ? error.message : String(error)}`).catch(replyError => logger.error({ err: replyError, command, jid }, 'test bot error reply failed'))
+				}
 		}
 	})
 }

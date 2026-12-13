@@ -194,7 +194,6 @@ const sendA2uiMenu = async (sock: TestSocket, jid: string) => {
 }
 
 const sendInteractiveCommandMenu = async (sock: TestSocket, jid: string) => {
-	const { imageMessage } = await prepareWAMessageMedia({ image: { url: menuImageUrl } }, { upload: sock.waUploadToServer })
 	const uptime = Math.floor(process.uptime())
 	const uptimeText = `${Math.floor(uptime / 3600)}h ${Math.floor((uptime % 3600) / 60)}m ${uptime % 60}s`
 	const body = [
@@ -210,24 +209,28 @@ const sendInteractiveCommandMenu = async (sock: TestSocket, jid: string) => {
 		['menu', 'Afficher le menu rich'],
 		['menu2', 'Afficher le menu interactif'],
 		['ping', 'Tester la latence'],
-		['html <h1>Test</h1>', 'Tester HTML rich'],
+		['html', 'Tester HTML rich'],
 		['rich', 'Tester GenAI rich'],
 		['help', 'Afficher toutes les commandes']
-	].map(([id, description]) => ({ title: id, description, id }))
-	const msg = {
-		interactiveMessage: {
-			header: { title: 'Xivenbails', imageMessage, hasMediaAttachment: true },
-			body: { text: body },
-			footer: { text: 'NoxCoreDev • WhatsApp base rich' },
-			nativeFlowMessage: {
-				buttons: [
-					{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: 'Commands', sections: [{ title: 'Commandes du bot', rows }] }) },
-					{ name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Channel', url: channelUrl }) }
-				]
+	].map(([id, description]) => ({ id, title: id, description }))
+	await sock.sendMessage(jid, {
+		interactive: {
+			body,
+			footer: 'NoxCoreDev • WhatsApp base rich',
+			header: { title: 'Xivenbails', image: { url: menuImageUrl } },
+			nativeFlow: {
+				messageVersion: 1,
+				buttons: [{ type: 'single_select', title: 'Commands', sections: [{ title: 'Commandes du bot', rows }] }]
 			}
 		}
-	}
-	await sock.relayMessage(jid, msg as any, {})
+	} as any)
+	await sock.sendMessage(jid, {
+		interactive: {
+			body: 'Rejoins le Channel officiel Xivenbails.',
+			header: { title: 'Channel', image: { url: menuImageUrl } },
+			nativeFlow: { messageVersion: 1, buttons: [{ type: 'cta_url', text: 'Channel', url: channelUrl }] }
+		}
+	} as any)
 }
 
 const sendHelp = (sock: TestSocket, jid: string) => sock.sendMessage(jid, { text: [

@@ -268,9 +268,9 @@ const start = async (): Promise<void> => {
 			if (statusCode !== DisconnectReason.loggedOut && !reconnecting) { reconnecting = true; void start().finally(() => { reconnecting = false }) }
 		}
 	})
-	sock.ev.on('messages.upsert', async ({ messages, type }) => {
-		if (type !== 'notify') return
-		for (const message of messages as AnyMessage[]) {
+		sock.ev.on('messages.upsert', async ({ messages, type }) => {
+			if (type !== 'notify' && type !== 'append') return
+			for (const message of messages as AnyMessage[]) {
 			const jid = message.key.remoteJid
 			const text = textFromMessage(message).trim()
 			if (!jid || !text) continue

@@ -32,7 +32,7 @@ export class PreKeyManager {
 	): Promise<void> {
 		type Bucket = { [id: string]: SignalDataTypeMap[T] | null }
 
-		const keyData = data[keyType] as Bucket | undefined
+		const keyData = data[keyType]
 		if (!keyData) return
 
 		// Concrete typed bucket references — internal logic uses the precise
@@ -40,8 +40,8 @@ export class PreKeyManager {
 		// SignalDataSet container is a distributed mapped type and assigning
 		// a non-distributed bucket back to it requires a narrow cast at the
 		// boundary (the only `as` cast remaining; pre-Stage-1 used `as any`).
-		const cacheBucket: Bucket = (transactionCache[keyType] as Bucket | undefined) ?? {}
-		const mutationsBucket: Bucket = (mutations[keyType] as Bucket | undefined) ?? {}
+		const cacheBucket: Bucket = transactionCache[keyType] ?? {}
+		const mutationsBucket: Bucket = mutations[keyType] ?? {}
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		transactionCache[keyType] = cacheBucket as any
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -99,9 +99,8 @@ export class PreKeyManager {
 		mutations: SignalDataSet,
 		isInTransaction: boolean
 	): Promise<void> {
-		type Bucket = { [id: string]: SignalDataTypeMap[T] | null }
-		const cacheBucket = transactionCache[keyType] as Bucket | undefined
-		const mutationsBucket = mutations[keyType] as Bucket | undefined
+		const cacheBucket = transactionCache[keyType]
+		const mutationsBucket = mutations[keyType]
 
 		if (isInTransaction) {
 			// In transaction, only allow deletion if key exists in cache

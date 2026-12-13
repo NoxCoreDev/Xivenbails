@@ -54,6 +54,7 @@ import { getUrlInfo } from '../Utils/link-preview'
 import { makeKeyedMutex, makeMutex } from '../Utils/make-mutex'
 import { isSameNewsletterUpload, newsletterMediaHandles } from '../Utils/newsletter-media'
 import { getMessageReportingToken, shouldIncludeReportingToken } from '../Utils/reporting-utils'
+import { buildHtmlRichContent, buildRichContent, buildRichEdit, buildRichPlaceholder } from '../Utils/rich-message'
 import { issueTcTokenIfNeeded, isTcTokenExpired, resolveTcTokenJid } from '../Utils/tc-token-utils'
 import {
 	areJidsSameUser,
@@ -78,7 +79,6 @@ import {
 } from '../WABinary'
 import { USyncQuery, USyncUser } from '../WAUSync'
 import { makeNewsletterSocket } from './newsletter'
-import { buildHtmlRichContent, buildRichContent, buildRichEdit, buildRichPlaceholder } from '../Utils/rich-message'
 
 const { AssociationType } = proto.MessageAssociation
 
@@ -1752,6 +1752,7 @@ export const makeMessagesSocket = (
 		if (edit || content.html || content.sections || content.title || content.footer) {
 			await relayMessage(jid, buildRichEdit(key, buildRichContent(editedContent)), {})
 		}
+
 		return { key, message: placeholder }
 	}
 

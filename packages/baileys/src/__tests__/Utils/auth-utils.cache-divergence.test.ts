@@ -116,7 +116,7 @@ describe('makeCacheableSignalKeyStore — cache divergence on store failure (H6)
 		// inside `flakyStore.set`'s 15ms delay. Per-record locking serializes
 		// the get behind the set — by the time the get acquires the lock the
 		// set has already rejected and the cache must NOT hold v1.
-		const failingSet = cacheable.set({ 'pre-key': { [id]: v1 as any } })
+		const failingSet = cacheable.set({ 'pre-key': { [id]: v1 } })
 		await delay(5) // let flakyStore.set begin its 15ms delay
 		const interleavedGet = cacheable.get('pre-key', [id])
 
@@ -125,7 +125,7 @@ describe('makeCacheableSignalKeyStore — cache divergence on store failure (H6)
 
 		// Now retry with v2. The store accepts on the second call (failNext
 		// was already flipped). After it succeeds the cache must observe v2.
-		await cacheable.set({ 'pre-key': { [id]: v2 as any } })
+		await cacheable.set({ 'pre-key': { [id]: v2 } })
 		const finalGet = await cacheable.get('pre-key', [id])
 		expect(finalGet).toEqual({ [id]: v2 })
 	})

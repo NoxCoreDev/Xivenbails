@@ -1,10 +1,10 @@
 // @ts-nocheck — adapter ported from the upstream JS implementation; public factories are validated by tests.
 // The upstream protocol helpers are intentionally kept runtime-compatible with the generated proto package.
 import { proto } from 'protococktail'
-import { encodeNewsletterMessage, generateMessageIDV2 } from './generics'
-import { generateWAMessage, normalizeMessageContent } from './messages'
 import { WAMessageStatus } from '../Types/Message'
 import { getBinaryNodeChild, getBinaryNodeChildren, isJidNewsletter, S_WHATSAPP_NET } from '../WABinary'
+import { encodeNewsletterMessage, generateMessageIDV2 } from './generics'
+import { generateWAMessage, normalizeMessageContent } from './messages'
 
 export const NEWSLETTER_STATUS_MEDIA_TYPES = new Set(['audio', 'gif', 'image', 'video'] as const)
 export const NEWSLETTER_STATUS_WEB_MEDIA_TYPES = new Set(['image', 'video'] as const)
@@ -28,16 +28,19 @@ export const getNewsletterStatusMediaType = message => {
 const assertNewsletterJid = jid => {
 	if (!isJidNewsletter(jid)) throw new TypeError('Newsletter status target must be a @newsletter JID')
 }
+
 const assertInteraction = interactionType => {
 	if (interactionType !== undefined && !NEWSLETTER_STATUS_INTERACTIONS.has(interactionType)) {
 		throw new TypeError(`Unsupported newsletter status interaction: ${interactionType}`)
 	}
 }
+
 const assertMediaType = mediaType => {
 	if (mediaType !== undefined && !NEWSLETTER_STATUS_MEDIA_TYPES.has(mediaType)) {
 		throw new TypeError(`Unsupported newsletter status media type: ${mediaType}`)
 	}
 }
+
 const isPresent = value => value !== undefined && value !== null && value !== ''
 
 export const NEWSLETTER_SERVER_ID_MIN = 99
@@ -49,8 +52,10 @@ export const toNewsletterServerId = (value, label) => {
 			`${JSON.stringify(value)} is not a newsletter server id${label ? ` for ${label}` : ''}; the server accepts ${NEWSLETTER_SERVER_ID_MIN}..${NEWSLETTER_SERVER_ID_MAX}, and you get one from newsletterFetchMessages or a sent status`
 		)
 	}
+
 	return String(parsed)
 }
+
 const toServerId = (value, label) => toNewsletterServerId(value, label)
 
 const buildMetaNode = ({ interactionType, parentServerId, responseServerId, aiContent }) => {
@@ -67,6 +72,7 @@ const buildMetaNode = ({ interactionType, parentServerId, responseServerId, aiCo
 			attrs.response_server_id = String(responseServerId)
 		}
 	}
+
 	if (!interactionType && !aiContent) return undefined
 	return {
 		tag: 'meta',
@@ -100,9 +106,11 @@ const collectStatusCallbacks = sock => {
 			if (frames.length >= 40) return
 			frames.push(snapshotCallbackNode(event, node))
 		}
+
 		sock.ws.on(event, listener)
 		listeners.push([event, listener])
 	}
+
 	return {
 		frames,
 		stop: () => {
@@ -112,6 +120,7 @@ const collectStatusCallbacks = sock => {
 		}
 	}
 }
+
 const readIntAttr = (attrs, key) => {
 	if (!isPresent(attrs?.[key])) return undefined
 	const parsed = Number.parseInt(String(attrs[key]), 10)
@@ -125,6 +134,7 @@ export const parseNewsletterStatusAck = (node, { jid, messageId } = {}) => {
 		error.data = node
 		throw error
 	}
+
 	const attrs = node.attrs || {}
 	if (attrs.class !== undefined && attrs.class !== NEWSLETTER_STATUS_ACK_CLASS) {
 		const error = new Error(
@@ -133,16 +143,19 @@ export const parseNewsletterStatusAck = (node, { jid, messageId } = {}) => {
 		error.data = node
 		throw error
 	}
+
 	if (isPresent(messageId) && isPresent(attrs.id) && attrs.id !== messageId) {
 		const error = new Error(`Newsletter status ack id mismatch: ${attrs.id} != ${messageId}`)
 		error.data = node
 		throw error
 	}
+
 	if (isPresent(jid) && isPresent(attrs.from) && attrs.from !== jid) {
 		const error = new Error(`Newsletter status ack from mismatch: ${attrs.from} != ${jid}`)
 		error.data = node
 		throw error
 	}
+
 	return {
 		class: attrs.class,
 		from: attrs.from,
@@ -168,6 +181,7 @@ export const waitForNewsletterStatusServerId = (sock, { jid, messageId, timeoutM
 			sock.ws.off('CB:status', onStatus)
 			resolve(value)
 		}
+
 		const onStatus = node => {
 			if (node?.tag !== 'status') return
 			const attrs = node.attrs || {}
@@ -176,6 +190,7 @@ export const waitForNewsletterStatusServerId = (sock, { jid, messageId, timeoutM
 			const serverId = readIntAttr(attrs, 'server_id')
 			if (serverId !== undefined) finish({ serverId, node })
 		}
+
 		const timer = setTimeout(() => finish(undefined), timeoutMs)
 		sock.ws.on('CB:status', onStatus)
 		settle = finish
@@ -193,6 +208,7 @@ const assertStatusServerResponse = (response, { jid, messageId, callbacks = [] }
 		error.data = { messageId, callbacks }
 		throw error
 	}
+
 	const ack = parseNewsletterStatusAck(response, { jid, messageId })
 	if (ack.error) {
 		const details = [
@@ -211,6 +227,7 @@ const assertStatusServerResponse = (response, { jid, messageId, callbacks = [] }
 		error.data = ack
 		throw error
 	}
+
 	return ack
 }
 
@@ -226,6 +243,7 @@ const resolveStatusPayload = ({ message, payload }) => {
 		if (!(payload instanceof Uint8Array)) throw new TypeError('Newsletter status payload must be a Uint8Array')
 		return payload
 	}
+
 	if (!message || typeof message !== 'object') throw new TypeError('Newsletter status message is required')
 	return encodeNewsletterMessage(message)
 }
@@ -251,21 +269,26 @@ export const buildNewsletterStatusNode = ({
 	if (isPresent(handle) && !mediaType) {
 		throw new TypeError('mediaId requires a media newsletter status')
 	}
+
 	if (mediaType && !isPresent(handle)) {
 		throw new TypeError('Native newsletter status media requires the media handle returned by the newsletter upload')
 	}
+
 	if (interactionType === 'question_reshare' && !mediaType) {
 		throw new TypeError('question_reshare requires media')
 	}
+
 	if (interactionType === 'question_response') {
 		if (mediaType) throw new TypeError('question_response is published as a text status')
 		if (!isPresent(parentServerId)) throw new TypeError('question_response requires parentServerId')
 	}
+
 	const attrs = { to: jid, id: messageId, type: mediaType ? 'media' : 'text' }
 	if (mediaType) attrs.media_id = String(handle)
 	if (interactionType === 'question_response') {
 		attrs.server_id = toServerId(parentServerId, 'parentServerId')
 	}
+
 	const content = [
 		{
 			tag: 'plaintext',
@@ -326,6 +349,7 @@ export const makeNewsletterStatusSender =
 		if (!content || typeof content !== 'object' || Array.isArray(content)) {
 			throw new TypeError('Newsletter status content must be an object')
 		}
+
 		const userJid = sock.authState?.creds?.me?.id
 		if (!userJid) throw new TypeError('Not authenticated')
 		const {
@@ -349,8 +373,10 @@ export const makeNewsletterStatusSender =
 				uploadedMediaHandle =
 					result?.handle ?? result?.media_id ?? result?.mediaId ?? result?.fbid ?? uploadedMediaHandle
 			}
+
 			return result
 		}
+
 		const fullMsg = await generateWAMessage(
 			jid,
 			statusAttribution ? withNewsletterStatusAttribution(content) : content,
@@ -369,18 +395,21 @@ export const makeNewsletterStatusSender =
 		if (!mediaType && (normalized?.documentMessage || normalized?.stickerMessage)) {
 			throw new TypeError('Native newsletter status supports text, image, video, gif, and audio')
 		}
+
 		if (mediaType && !NEWSLETTER_STATUS_WEB_MEDIA_TYPES.has(mediaType)) {
 			config.logger?.warn?.(
 				{ mediaType },
 				'newsletter status media type is not published by WhatsApp Web itself, the server may reject it'
 			)
 		}
+
 		const interactionType = requestedInteractionType || (content.question ? 'question' : undefined)
 		if (interactionType === 'question' && !mediaType) {
 			config.logger?.warn?.(
 				'WhatsApp Web only publishes question newsletter statuses on top of media, a text question status may be rejected'
 			)
 		}
+
 		const node = buildNewsletterStatusNode({
 			jid,
 			message: fullMsg.message,
@@ -411,6 +440,7 @@ export const makeNewsletterStatusSender =
 			echo?.cancel()
 			throw error
 		}
+
 		const delivered = echo ? await echo : undefined
 		fullMsg.status = WAMessageStatus.SERVER_ACK
 		fullMsg.newsletterStatusServerId = ack.serverId ?? delivered?.serverId
@@ -532,6 +562,7 @@ export const parseNewsletterStatusUpdatesResponse = node => {
 		error.data = node
 		throw error
 	}
+
 	return parseNewsletterStatusesResponse(updates)
 }
 
@@ -560,6 +591,7 @@ export const parseNewsletterStatusesResponse = node => {
 		error.data = node
 		throw error
 	}
+
 	return {
 		jid: statuses.attrs?.jid,
 		t: readIntAttr(statuses.attrs, 't'),

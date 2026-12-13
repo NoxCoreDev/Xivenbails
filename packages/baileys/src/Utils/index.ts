@@ -30,3 +30,7 @@ export * from './group-status'
 export { issueTcTokenIfNeeded, readTcToken } from './tc-token-utils'
 
 export * from './newsletter-status'
+export * from './audio-sticker'
+export * from './payment-messages'
+export * from './chat-theme'
+export { default as sendPrivateRelay } from './sendPrivateRelay'

@@ -81,7 +81,7 @@ describe('addTransactionCapability — pre-key validation vs write coordination 
 		})
 
 		// Seed: id "5" exists.
-		await store.set({ 'pre-key': { '5': { public: Buffer.from([1]), private: Buffer.from([2]) } as any } })
+		await store.set({ 'pre-key': { '5': { public: Buffer.from([1]), private: Buffer.from([2]) } } })
 		events.length = 0
 
 		await keys.set({ 'pre-key': { '5': null } })
@@ -107,13 +107,13 @@ describe('addTransactionCapability — pre-key validation vs write coordination 
 
 		// Seed: id "7" exists, so the deleter's validation has something to find.
 		await store.set({
-			'pre-key': { '7': { public: Buffer.from([1]), private: Buffer.from([2]) } as any }
+			'pre-key': { '7': { public: Buffer.from([1]), private: Buffer.from([2]) } }
 		})
 		events.length = 0
 
 		const deleter = keys.set({ 'pre-key': { '7': null } })
 		const creator = keys.set({
-			'pre-key': { '7': { public: Buffer.from([9]), private: Buffer.from([8]) } as any }
+			'pre-key': { '7': { public: Buffer.from([9]), private: Buffer.from([8]) } }
 		})
 
 		await Promise.all([deleter, creator])
@@ -155,7 +155,7 @@ describe('addTransactionCapability — pre-key validation vs write coordination 
 		events.length = 0
 
 		const creator = keys.set({
-			'pre-key': { '9': { public: Buffer.from([1]), private: Buffer.from([2]) } as any }
+			'pre-key': { '9': { public: Buffer.from([1]), private: Buffer.from([2]) } }
 		})
 		const deleter = keys.set({ 'pre-key': { '9': null } })
 

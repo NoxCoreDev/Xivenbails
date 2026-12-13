@@ -376,7 +376,7 @@ export const getHttpStream = async (
 	const initialOrigin = current.origin
 	let response: Response
 	for (let redirects = 0; ; redirects++) {
-		const headers = new Headers(options.headers as HeadersInit)
+		const headers = new Headers(options.headers)
 		if (current.origin !== initialOrigin) {
 			// credentials are for the original host only
 			headers.delete('authorization')
@@ -1162,7 +1162,6 @@ export const decryptMediaRetryData = (
 }
 
 export const getStatusCodeForMediaRetry = (code: number) =>
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- the cast is required at runtime; eslint disagrees with tsc here
 	MEDIA_RETRY_STATUS_MAP[code as proto.MediaRetryNotification.ResultType]
 
 const MEDIA_RETRY_STATUS_MAP = {

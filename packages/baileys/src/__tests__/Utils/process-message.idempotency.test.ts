@@ -24,7 +24,7 @@ const silent = P({ level: 'silent' })
 
 const credsWithMe = (): AuthenticationCreds => ({
 	...initAuthCreds(),
-	me: { id: 'me@s.whatsapp.net' } as any
+	me: { id: 'me@s.whatsapp.net' }
 })
 
 const makeContext = (cache?: CacheStore) => {
@@ -82,10 +82,10 @@ describe('processMessage — idempotency guard (M8)', () => {
 
 		const msg = realMessage('msg-1')
 
-		await processMessage(msg, ctx as any)
+		await processMessage(msg, ctx)
 		const emitsAfterFirst = emittedAll.length
 
-		await processMessage(msg, ctx as any)
+		await processMessage(msg, ctx)
 
 		// The guard set the cache entry on the first pass.
 		const flag = await cache.get<boolean>('msg-1:sender@s.whatsapp.net')
@@ -105,10 +105,10 @@ describe('processMessage — idempotency guard (M8)', () => {
 		const cache = new NodeCache<boolean>({ stdTTL: 600, useClones: false }) as unknown as CacheStore
 		const { ctx, emittedAll } = makeContext(cache)
 
-		await processMessage(realMessage('msg-1'), ctx as any)
+		await processMessage(realMessage('msg-1'), ctx)
 		const afterFirst = emittedAll.length
 
-		await processMessage(realMessage('msg-2'), ctx as any)
+		await processMessage(realMessage('msg-2'), ctx)
 
 		expect(await cache.get<boolean>('msg-1:sender@s.whatsapp.net')).toBe(true)
 		expect(await cache.get<boolean>('msg-2:sender@s.whatsapp.net')).toBe(true)
@@ -163,7 +163,7 @@ describe('processMessage — idempotency guard (M8)', () => {
 		// Baseline: one solo processMessage run produces some fixed
 		// number of emissions. Capture that to anchor the assertion.
 		const probeCtx = makeContext(slowCache)
-		await processMessage(realMessage('probe'), probeCtx.ctx as any)
+		await processMessage(realMessage('probe'), probeCtx.ctx)
 		const emitsPerSinglePass = probeCtx.emittedAll.length
 		expect(emitsPerSinglePass).toBeGreaterThan(0)
 

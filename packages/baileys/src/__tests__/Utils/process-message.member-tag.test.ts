@@ -2,8 +2,6 @@ import { EventEmitter } from 'events'
 import P from 'pino'
 import { proto } from 'protococktail'
 import type {
-	AuthenticationCreds,
-	BaileysEventEmitter,
 	BaileysEventMap,
 	SignalKeyStoreWithTransaction,
 	SignalRepositoryWithLIDStore,
@@ -34,8 +32,8 @@ const run = async (memberLabel: proto.Message.IProtocolMessage['memberLabel']) =
 
 	await processMessage(msg, {
 		shouldProcessHistoryMsg: false,
-		ev: events as unknown as BaileysEventEmitter,
-		creds: { ...initAuthCreds(), me: { id: 'me@s.whatsapp.net' } } as AuthenticationCreds,
+		ev: events,
+		creds: { ...initAuthCreds(), me: { id: 'me@s.whatsapp.net' } },
 		// the label change path never touches the key store or the signal repository
 		keyStore: {} as unknown as SignalKeyStoreWithTransaction,
 		signalRepository: {} as unknown as SignalRepositoryWithLIDStore,

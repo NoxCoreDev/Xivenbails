@@ -19,7 +19,7 @@ import { useSqliteAuthState } from '../../Utils/use-sqlite-auth-state'
 // `as any` to satisfy `state.keys.set({ session: { ... } })`. Buffer is a
 // Uint8Array at runtime; the cast is purely to widen one to the other for
 // TypeScript's mapped-type machinery.
-const sampleSession = (b: number): SignalDataTypeMap['session'] => Buffer.from([b]) as Uint8Array
+const sampleSession = (b: number): SignalDataTypeMap['session'] => Buffer.from([b])
 
 describe('useSqliteAuthState', () => {
 	it('opens an in-memory database and accepts an in-process creds mutation', async () => {

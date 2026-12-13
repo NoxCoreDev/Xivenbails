@@ -297,7 +297,7 @@ export const fetchLatestWaWebVersion = async (options: RequestInit = {}) => {
 		}
 
 		return {
-			version: version as WAVersion,
+			version: version,
 			isLatest: true
 		}
 	} catch (error) {

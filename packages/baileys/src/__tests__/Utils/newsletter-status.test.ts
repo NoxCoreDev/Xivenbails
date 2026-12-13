@@ -3,9 +3,9 @@ import {
 	buildNewsletterStatusNode,
 	buildNewsletterStatusReactionNode,
 	buildNewsletterStatusRevokeNode,
+	parseNewsletterStatusAck,
 	parseNewsletterStatusesResponse,
 	parseNewsletterStatusUpdatesResponse,
-	parseNewsletterStatusAck,
 	toNewsletterServerId,
 	withNewsletterStatusAttribution
 } from '../../Utils/newsletter-status'

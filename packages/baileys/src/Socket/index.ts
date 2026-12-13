@@ -1,7 +1,5 @@
 import { DEFAULT_CONNECTION_CONFIG } from '../Defaults'
 import type { SocketStatus, UserFacingSocketConfig } from '../Types'
-import { makeCommunitiesSocket } from './communities'
-import { makeNewsletterAutoFollowHandler } from './newsletter-autofollow'
 import {
 	makeNewsletterStatusFetcher,
 	makeNewsletterStatusReactionSender,
@@ -9,6 +7,8 @@ import {
 	makeNewsletterStatusSender,
 	makeNewsletterStatusUpdatesFetcher
 } from '../Utils/newsletter-status'
+import { makeCommunitiesSocket } from './communities'
+import { makeNewsletterAutoFollowHandler } from './newsletter-autofollow'
 
 /** Final socket layer, including the safe status and newsletter-status APIs. */
 const makeWASocket = (config: UserFacingSocketConfig) => {
@@ -29,6 +29,7 @@ const makeWASocket = (config: UserFacingSocketConfig) => {
 			if (!Array.isArray(statusJidList) || statusJidList.length === 0) {
 				throw new Error('statusJidList is required to send a status')
 			}
+
 			return sock.sendMessage('status@broadcast', typeof message === 'string' ? { text: message } : message, {
 				...options,
 				statusJidList

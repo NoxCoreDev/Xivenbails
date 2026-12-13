@@ -3,7 +3,6 @@ import { EventEmitter } from 'events'
 import P from 'pino'
 import { proto } from 'protococktail'
 import type {
-	BaileysEventEmitter,
 	ChatMutation,
 	MessageSecretRecord,
 	SignalDataTypeMap,
@@ -400,7 +399,7 @@ describe('processMessage deletes the secret of a revoked message', () => {
 	const run = (message: WAMessage, secrets: MessageSecretStore) =>
 		processMessage(message, {
 			shouldProcessHistoryMsg: false,
-			ev: new EventEmitter() as unknown as BaileysEventEmitter,
+			ev: new EventEmitter(),
 			creds,
 			keyStore: {} as never,
 			signalRepository: { lidMapping } as never,

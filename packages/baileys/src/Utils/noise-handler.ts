@@ -18,14 +18,6 @@ export const __testOnly_ivForCounter = (counter: number): Uint8Array => {
 	return iv
 }
 
-type NoiseCertificateDetails = {
-	serial: number
-	issuerSerial: number
-	key: Uint8Array
-	details: Uint8Array
-	signature: Uint8Array
-}
-
 const invalidCertificate = (message: string) => new Boom(message, { statusCode: 400 })
 
 const parseNoiseCertificate = (cert: proto.CertChain.INoiseCertificate | null | undefined, name: string) => {
@@ -53,7 +45,7 @@ const parseNoiseCertificate = (cert: proto.CertChain.INoiseCertificate | null | 
 		throw invalidCertificate(`noise ${name} certificate is missing its key`)
 	}
 
-	return { serial, issuerSerial, key, details: cert.details, signature: cert.signature } as NoiseCertificateDetails
+	return { serial, issuerSerial, key, details: cert.details, signature: cert.signature }
 }
 
 /**

@@ -286,7 +286,7 @@ const start = async (): Promise<void> => {
 			try {
 				switch (command) {
 					case 'help': case 'h': await sendHelp(sock, jid); break
-					case 'menu': await sendRichMenu(sock, jid); await sendInteractiveCommandMenu(sock, jid); break
+					case 'menu': await sendRichMenu(sock, jid); break
 					case 'menu2': await sendA2uiMenu(sock, jid); break
 					case 'ping': { const started = Date.now(); await reply(sock, jid, message, `Pong! ${Date.now() - started}ms`); break }
 					case 'html': await sock.sendHtml(jid, args.join(' ') || '<h1>HTML OK</h1><p>Xivenbails</p>'); break

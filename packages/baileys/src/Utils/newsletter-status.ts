@@ -45,7 +45,7 @@ const isPresent = value => value !== undefined && value !== null && value !== ''
 
 export const NEWSLETTER_SERVER_ID_MIN = 99
 export const NEWSLETTER_SERVER_ID_MAX = 2147476647
-export const toNewsletterServerId = (value, label) => {
+export const toNewsletterServerId = (value, label?: string) => {
 	const parsed = typeof value === 'number' ? value : Number(String(value).trim())
 	if (!Number.isInteger(parsed) || parsed < NEWSLETTER_SERVER_ID_MIN || parsed > NEWSLETTER_SERVER_ID_MAX) {
 		throw new TypeError(
@@ -248,6 +248,20 @@ const resolveStatusPayload = ({ message, payload }) => {
 	return encodeNewsletterMessage(message)
 }
 
+type NewsletterStatusNodeOptions = {
+	jid: string
+	message?: unknown
+	payload?: Uint8Array
+	messageId: string
+	mediaType?: string
+	mediaId?: string | number
+	mediaHandle?: string | number
+	parentServerId?: string | number
+	responseServerId?: string | number
+	interactionType?: string
+	aiContent?: boolean
+}
+
 export const buildNewsletterStatusNode = ({
 	jid,
 	message,
@@ -260,7 +274,7 @@ export const buildNewsletterStatusNode = ({
 	responseServerId,
 	interactionType,
 	aiContent
-}) => {
+}: NewsletterStatusNodeOptions) => {
 	assertNewsletterJid(jid)
 	if (!messageId) throw new TypeError('Newsletter status messageId is required')
 	assertMediaType(mediaType)
@@ -301,12 +315,25 @@ export const buildNewsletterStatusNode = ({
 	return { tag: 'status', attrs, content }
 }
 
-export const buildNewsletterStatusReactionNode = ({ jid, messageId, parentServerId, reaction }) => {
+type NewsletterStatusReactionOptions = {
+	jid: string
+	messageId: string
+	parentServerId: string | number
+	reaction?: string
+}
+
+export const buildNewsletterStatusReactionNode = ({ jid, messageId, parentServerId, reaction }: NewsletterStatusReactionOptions) => {
 	assertNewsletterJid(jid)
 	if (!messageId) throw new TypeError('Newsletter status reaction messageId is required')
 	if (!isPresent(parentServerId)) throw new TypeError('Newsletter status reaction requires parentServerId')
 	const isRevoke = !isPresent(reaction)
-	const attrs = {
+	const attrs: {
+		to: string
+		id: string
+		server_id: string
+		type: string
+		edit?: string
+	} = {
 		to: jid,
 		id: messageId,
 		server_id: toServerId(parentServerId, 'parentServerId'),

@@ -3,7 +3,7 @@ description: >-
   Installs workspace dependencies, building @whiskeysockets/baileys-core from source
   when the change touches it.
 
-# `pnpm install` runs a postinstall hook that copies the last PUBLISHED bridge
+# pnpm install runs a postinstall hook that copies the last PUBLISHED bridge
 # tarball into the workspace, so a change to the Rust crate or its TS wrapper is
 # invisible to every other package until it is released. A PR that adds an
 # export therefore fails here with "does not provide an export named ...",

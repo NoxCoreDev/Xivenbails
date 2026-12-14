@@ -22,7 +22,7 @@ const wrap = (richResponseMessage: proto.IAIRichResponseMessage): proto.IMessage
 	}
 })
 
-export const buildRichPlaceholder = (text = 'XvnSynC', extra?: proto.IContextInfo): proto.IMessage =>
+export const buildRichPlaceholder = (text = 'Noxcoredev', extra?: proto.IContextInfo): proto.IMessage =>
 	wrap({
 		messageType: proto.AIRichResponseMessageType.AI_RICH_RESPONSE_TYPE_STANDARD,
 		submessages: [

@@ -9,7 +9,7 @@
  * - Baileys: @whiskeysockets/baileys (latest)
  *
  * Created by Nixel
- * WhatsApp: wa.me/6285188349341
+ * WhatsApp: wa.me/12025550126
  * Channel: https://whatsapp.com/channel/0029VbCV1ck8fewpdNb2TY2k
  *
  * Copyright (c) 2026 Nixel

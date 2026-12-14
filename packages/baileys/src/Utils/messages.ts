@@ -48,10 +48,15 @@ import {
 	getAudioDuration,
 	getAudioWaveform,
 	getRawMediaUploadData,
+	getStream,
+	toBuffer,
 	type MediaDownloadOptions
 } from './messages-media'
 import { registerNewsletterMediaHandle } from './newsletter-media'
 import { shouldIncludeReportingToken } from './reporting-utils'
+import { makeSticker, isLikelyVideoBuffer } from './sticker'
+import { buildSplitPayment } from './payment-messages'
+import { convertToOggOpus } from './audio-sticker'
 
 type ExtractByKey<T, K extends PropertyKey> = T extends Record<K, any> ? T : never
 type RequireKey<T, K extends keyof T> = T & {
@@ -596,7 +601,69 @@ export const generateWAMessageContent = async (
 		m.eventMessage.extraGuestsAllowed = message.event.extraGuestsAllowed
 		m.eventMessage.isScheduleCall = message.event.isScheduleCall ?? false
 		m.eventMessage.location = message.event.location
-	} else if (hasNonNullishProperty(message, 'poll')) {
+	} else if (hasNonNullishProperty(message as any, 'audioSticker')) {
+		const audioSticker = (message as any).audioSticker
+		const kinds = ['sticker', 'image', 'video'].filter(kind => audioSticker?.[kind] != null)
+		if (kinds.length !== 1) throw new Boom('audioSticker requires exactly one visual source', { statusCode: 400 })
+		const audioInput = audioSticker.audio ?? audioSticker.audioUrl
+		if (audioInput == null) throw new Boom('audioSticker requires audio or audioUrl', { statusCode: 400 })
+		const rawBuffer = await toBuffer((await getStream(audioSticker[kinds[0]!])).stream)
+		const animated = kinds[0] === 'video' || audioSticker.animated === true || isLikelyVideoBuffer(rawBuffer)
+		const webp = await makeSticker(rawBuffer, {
+			pack: audioSticker.pack || '',
+			author: audioSticker.author || '',
+			emojis: audioSticker.emojis || [],
+			isPrivate: !!audioSticker.isPrivate,
+			animated,
+			quality: audioSticker.quality || 60
+		})
+		const audioBuffer = await toBuffer((await getStream(audioInput)).stream)
+		const [stickerMedia, audioMedia] = await Promise.all([
+			prepareWAMessageMedia({ sticker: webp, isAnimated: animated, mimetype: 'image/webp' } as any, options),
+			prepareWAMessageMedia(
+				{ audio: await convertToOggOpus(audioBuffer), mimetype: 'audio/ogg; codecs=opus', ptt: false } as any,
+				options
+			)
+		])
+		if (!stickerMedia.stickerMessage) throw new Boom('audioSticker: sticker upload failed', { statusCode: 500 })
+		stickerMedia.stickerMessage.stickerSentTs ??= Date.now()
+		;(stickerMedia.stickerMessage as any).audioMessage = audioMedia.audioMessage
+		m = stickerMedia
+		} else if (hasNonNullishProperty(message as any, 'splitPayment')) {
+			;(m as any).splitPaymentMessage = buildSplitPayment((message as any).splitPayment)
+		} else if (hasNonNullishProperty(message as any, 'imagePoll')) {
+			const imagePoll = (message as any).imagePoll
+			if (!imagePoll?.name || !Array.isArray(imagePoll.values) || imagePoll.values.length < 2) {
+				throw new Boom('imagePoll requires a name and at least 2 values', { statusCode: 400 })
+			}
+			const selectableCount = imagePoll.selectableCount ?? 1
+			if (!Number.isInteger(selectableCount) || selectableCount < 1 || selectableCount > imagePoll.values.length) {
+				throw new Boom(`imagePoll.selectableCount must be between 1 and ${imagePoll.values.length}`, { statusCode: 400 })
+			}
+			const optionsWithHashes = await Promise.all(
+				imagePoll.values.map(async (item: any, index: number) => {
+					if (!item?.name || !item.image) {
+						throw new Boom(`imagePoll.values[${index}] must have a name and an image`, { statusCode: 400 })
+					}
+					const { imageMessage } = await prepareWAMessageMedia({ image: item.image }, options)
+					if (!imageMessage?.fileSha256) {
+						throw new Boom(`Image upload failed for imagePoll.values[${index}]`, { statusCode: 500 })
+					}
+					const nameHash = sha256(Buffer.from(String(item.name))).toString('hex')
+					const optionHash = sha256(
+						Buffer.from(nameHash + Buffer.from(imageMessage.fileSha256).toString('base64'))
+					).toString('hex')
+					return { optionName: String(item.name), optionHash }
+				})
+			)
+			m.messageContextInfo = { messageSecret: imagePoll.messageSecret || randomBytes(32) }
+			;(m as any).pollCreationMessageV3 = {
+				name: imagePoll.name,
+				selectableOptionsCount: selectableCount,
+				options: optionsWithHashes,
+				pollContentType: proto.Message.PollContentType.IMAGE
+			}
+		} else if (hasNonNullishProperty(message, 'poll')) {
 		message.poll.selectableCount ||= 0
 		message.poll.toAnnouncementGroup ||= false
 

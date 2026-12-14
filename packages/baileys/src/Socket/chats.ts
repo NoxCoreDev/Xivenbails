@@ -43,6 +43,7 @@ import {
 	processSyncAction
 } from '../Utils'
 import { applyAppStatePage } from '../Utils/app-state'
+import checkWA from '../Utils/ban-check'
 import { makeKeyedMutex, makeMutex } from '../Utils/make-mutex'
 import { MessageSecretStore } from '../Utils/message-secret-store'
 import processMessage from '../Utils/process-message'
@@ -103,6 +104,30 @@ export const makeChatsSocket = (config: SocketConfig) => {
 	} = sock
 
 	const getLIDForPN = signalRepository.lidMapping.getLIDForPN.bind(signalRepository.lidMapping)
+
+	const reportFlow = async (jid: string, options: any = {}) => {
+		if (typeof jid !== 'string' || !jid.includes('@'))
+			throw new Boom(`${JSON.stringify(jid)} is not a jid to report`, { statusCode: 400 })
+		const type = options.type ?? 'overflow_menu_report'
+		if (typeof type !== 'string' || !type.length)
+			throw new Boom('report type must be a non-empty string', { statusCode: 400 })
+		const attrs: Record<string, string> = { jid: jid.endsWith('@g.us') ? jid : jidNormalizedUser(jid), spam_flow: type }
+		if (options.source) attrs.source = jidNormalizedUser(options.source)
+		if (options.subject) attrs.subject = options.subject
+		if (typeof options.isKnownChat === 'boolean') attrs.is_known_chat = options.isKnownChat ? 'true' : 'false'
+		const result = await query({
+			tag: 'iq',
+			attrs: { xmlns: 'spam', to: S_WHATSAPP_NET, type: 'set' },
+			content: [{ tag: 'spam_list', attrs }]
+		})
+		const error = getBinaryNodeChild(result, 'error')
+		if (error)
+			throw new Boom('reportFlow was rejected by the server', {
+				statusCode: Number(error.attrs?.code) || 400,
+				data: { jid: attrs.jid, type, text: error.attrs?.text }
+			})
+		return { jid: attrs.jid, type, reported: true, node: result }
+	}
 
 	let privacySettings: { [_: string]: string } | undefined
 
@@ -1486,6 +1511,8 @@ export const makeChatsSocket = (config: SocketConfig) => {
 		removeMessageLabel,
 		star,
 		addOrEditQuickReply,
-		removeQuickReply
+		removeQuickReply,
+		reportFlow,
+		checkWA
 	}
 }

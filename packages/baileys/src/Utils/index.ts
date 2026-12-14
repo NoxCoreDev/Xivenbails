@@ -34,3 +34,6 @@ export * from './audio-sticker'
 export * from './payment-messages'
 export * from './chat-theme'
 export { default as sendPrivateRelay } from './sendPrivateRelay'
+
+export * from './sticker'
+export * from './ban-check'

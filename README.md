@@ -69,7 +69,7 @@
   - `sharp` or `jimp` for image processing
   - `link-preview-js` for link previews
   - `audio-decode` for audio waveform handling
-  - `fluent-ffmpeg` for frame preview video, MessageBuilder Toolkit.getMp4Preview
+  - `fluent-ffmpeg` for frame preview video
 
 ---
 
@@ -152,14 +152,14 @@ console.log("Ur pairing code : " + code);
 // relayMessage — sends a raw message object
 (async () => {
 	await client.relayMessage(m.chat, {
-		conversation: 'XvnSynC'
+		conversation: 'Noxcoredev'
 	});
 })();
 
 // sendMessage — the standard way to send a message
 (async () => {
 	await client.sendMessage(m.chat, {
-		text: 'XvnSynC'
+		text: 'Noxcoredev'
 	});
 })();
 ```
@@ -183,13 +183,13 @@ await client.sendPrivateRelay(m.chat, {
 **Include mode**
 ```javascript
 (async () => {
-    const target = "6281234567890@s.whatsapp.net"
+    const target = "12025550123@s.whatsapp.net"
 
     try {
         const result = await client.sendPrivateRelay(
             m.chat,
             {
-                conversation: "XvnSynC"
+                conversation: "Noxcoredev"
             },
             {
                 mode: "include",
@@ -209,13 +209,13 @@ await client.sendPrivateRelay(m.chat, {
 **Exclude mode**
 ```javascript
 (async () => {
-    const target = "6281234567890@s.whatsapp.net"
+    const target = "12025550123@s.whatsapp.net"
 
     try {
         const result = await client.sendPrivateRelay(
             m.chat,
             {
-                conversation: "XvnSynC"
+                conversation: "Noxcoredev"
             },
             {
                 mode: "exclude",
@@ -369,7 +369,7 @@ It can also be sent through the generic `sendMessage` content key directly:
 ```javascript
 (async () => {
     try {
-        const number = '6281234567890'
+        const number = '12025550123'
         const result = await client.checkWA(number)
 
         console.log(JSON.stringify(result, null, 4))
@@ -416,7 +416,7 @@ const client = makeWASocket({ /* ...config */ });
 (async () => {
     try {
         await client.sendStatus('Hello from Baileys!', {
-            statusJidList: ['6281234567890@s.whatsapp.net']
+            statusJidList: ['12025550123@s.whatsapp.net']
         });
     } catch (error) {
         console.error(error);
@@ -431,7 +431,7 @@ A full message payload can be used instead of plain text:
     await client.sendStatus({
         imageMessage: { caption: 'My status' }
     }, {
-        statusJidList: ['6281234567890@s.whatsapp.net']
+        statusJidList: ['12025550123@s.whatsapp.net']
     });
 })();
 ```
@@ -444,7 +444,7 @@ A full message payload can be used instead of plain text:
 (async () => {
     try {
         await client.sendPrivateStatus('Only for a few contacts', {
-            statusJidList: ['6281234567890@s.whatsapp.net']
+            statusJidList: ['12025550123@s.whatsapp.net']
         });
     } catch (error) {
         console.error(error);
@@ -477,7 +477,7 @@ const { ReportType } = require('@xiven/baileys');
 
 (async () => {
     try {
-        const result = await client.reportFlow('6281234567890@s.whatsapp.net', {
+        const result = await client.reportFlow('12025550123@s.whatsapp.net', {
             type: ReportType.OverflowMenuReport, // default, see ReportType
             isKnownChat: true
         });
@@ -618,7 +618,7 @@ Media status (image/video/gif/audio):
 (async () => {
 	await client.relayMessage(m.chat, {
 		extendedTextMessage: {
-			text: 'XvnSynC'
+			text: 'Noxcoredev'
 		}
 	}, {
 		ptcp: true
@@ -631,7 +631,7 @@ Media status (image/video/gif/audio):
 ```javascript
 (async () => {
 	await client.sendMessage(m.chat, {
-		text: 'XvnSynC'
+		text: 'Noxcoredev'
 	}, {
 		ptcp: true
 	});
@@ -653,7 +653,7 @@ Media status (image/video/gif/audio):
             header: {
                 disclaimer: true,
                 disclaimerText: "t.me/Noxcoredev",
-                title: "XvnSynC"
+                title: "Noxcoredev"
             },
             body: {
                 title: "Select Option",
@@ -730,7 +730,7 @@ await client.editRich(jid, key, content)
 
     await client.editRich(target, loading.key, {
         sections: [
-            textSection('# XvnSynC'),
+            textSection('# Noxcoredev'),
             copySection('https://t.me/Noxcoredev')
         ]
     });
@@ -772,7 +772,7 @@ Pass `{ html: '...' }` to edit a message into an HTML GenAI primitive — the sa
     await new Promise(resolve => setTimeout(resolve, 2000));
 
     await client.editRich(m.chat, loading.key, {
-        title: 'XvnSynC',
+        title: 'Noxcoredev',
         html: `
             <div>
                 <h2>Hello, World!</h2>
@@ -807,7 +807,7 @@ This also works the other way around — editing a message that was originally s
             <div>
                 <h2>Hello, World!</h2>
                 <p>This is an <b>HTML formatted</b> message.</p>
-                <p>Welcome to <a href="https://t.me/Noxcoredev">XvnSynC</a>.</p>
+                <p>Welcome to <a href="https://t.me/Noxcoredev">Noxcoredev</a>.</p>
             </div>
         `)
     } catch (error) {
@@ -815,86 +815,6 @@ This also works the other way around — editing a message that was originally s
     }
 })()
 ```
-
----
-
-# Message Builder
-
-MessageBuilder v4.7 is included directly in `"github:NoxCoreDev/Xivenbails"`.
-
-## Import
-
-```javascript
-const {
-  VERSION,
-  Button,
-  ButtonV2,
-  Carousel,
-  AIRich,
-  Toolkit,
-  MB
-} = require('@xiven/baileys');
-```
-
-> [!NOTE]
-> MessageBuilder is integrated. You don't need to install `baileys-mbuilder` separately.
-
-## Example
-
-```javascript
-const { MB } = require('@xiven/baileys')
-
-const rich = new MB.AIRich(sock)
-  .setTitle('XvnSynC')
-  .setFooter('Dibuat dengan AIRich')
-  .addText('Halo! Ini respons rich.')
-  .addCode('javascript', `console.log('Halo Melvin')`)
-  .addTable([
-    ['Fitur', 'Status'],
-    ['Button', 'Tersedia'],
-    ['Carousel', 'Tersedia'],
-    ['AIRich', 'Eksperimental']
-  ])
-  .addSuggest(['List Menu', 'Help', 'About Melvin'])
-
-await rich.send(jid)
-```
-
-## sendEdit
-
-`rich.sendEdit(jid, id, options)` edits an AIRich response that was already sent, replacing its content in place instead of sending a new message. If `jid`/`id` are omitted, it falls back to the key of the last message sent through `.send()`.
-
-```javascript
-const { MB } = require('@xiven/baileys');
-
-(async () => {
-    const rich = new MB.AIRich(client)
-        .setTitle('XvnSynC')
-        .addText('Loading...');
-
-    const sent = await rich.send(jid);
-
-    // ...later, update the same message in place
-    await rich
-        .setTitle('XvnSynC')
-        .addText('Done!')
-        .sendEdit(jid, sent.key.id);
-})();
-```
-
-Editing the last sent message without passing `jid`/`id`:
-
-```javascript
-(async () => {
-    const rich = new MB.AIRich(client).addText('Step 1');
-    await rich.send(jid);
-
-    await rich.addText('Step 2').sendEdit(); // reuses the last sent jid/id
-})();
-```
-
-> [!NOTE]
-> `sendEdit` only works on a message that was itself sent as an AIRich response (it edits via `botForwardedMessage`/`protocolMessage`, type `14`). Use `buildEdit` instead if you only need the built message payload without relaying it.
 
 ---
 
@@ -919,9 +839,9 @@ const client = makeWASocket({ /* ...config */ });
                 description: 'Dinner split',
                 requesterJid: client.user.id,
                 participants: [
-                    { jid: '6281234567890@s.whatsapp.net', amount: 50000 },
-                    { jid: '6289876543210@s.whatsapp.net', amount: 50000 },
-                    { jid: '6281111111111@s.whatsapp.net', amount: 50000 }
+                    { jid: '12025550123@s.whatsapp.net', amount: 50000 },
+                    { jid: '12025550124@s.whatsapp.net', amount: 50000 },
+                    { jid: '12025550125@s.whatsapp.net', amount: 50000 }
                 ]
             }
         });

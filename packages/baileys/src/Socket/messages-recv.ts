@@ -141,6 +141,7 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 		assertSessions,
 		sendNode,
 		relayMessage,
+		sendMessage,
 		resetGroupSenderKeyMemory,
 		sendReceipt,
 		uploadPreKeys,
@@ -2648,6 +2649,74 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 		}
 	}
 
+	const sendText = (jid: string, text: string, options?: any, quoted?: WAMessage) =>
+		sendMessage(jid, { text, ...(options ?? {}) }, { quoted })
+	const sendImage = (jid: string, image: any, caption?: string, options?: any, quoted?: WAMessage) =>
+		sendMessage(jid, { image, caption, ...(options ?? {}) }, { quoted })
+	const sendVideo = (jid: string, video: any, caption?: string, options?: any, quoted?: WAMessage) =>
+		sendMessage(jid, { video, caption, ...(options ?? {}) }, { quoted })
+	const sendAudio = (jid: string, audio: any, options?: any, quoted?: WAMessage) =>
+		sendMessage(jid, { audio, ...(options ?? {}) }, { quoted })
+	const sendLocation = (
+		jid: string,
+		name: string,
+		degreesLongitude: number,
+		degreesLatitude: number,
+		url?: string,
+		address?: string,
+		options?: any,
+		quoted?: WAMessage
+	) =>
+		sendMessage(
+			jid,
+			{ location: { degreesLongitude, degreesLatitude, name, url, address }, ...(options ?? {}) },
+			{ quoted }
+		)
+	const sendPoll = (
+		jid: string,
+		name: string,
+		values: string[] = [],
+		multiSelect = false,
+		options?: any,
+		quoted?: WAMessage
+	) =>
+		sendMessage(
+			jid,
+			{ poll: { name, values, selectableCount: multiSelect ? values.length : 1 }, ...(options ?? {}) },
+			{ quoted }
+		)
+	const sendImagePoll = (
+		jid: string,
+		name: string,
+		values: any[] = [],
+		multiSelect = false,
+		options?: any,
+		quoted?: WAMessage
+	) =>
+		sendMessage(
+			jid,
+			{ imagePoll: { name, values, selectableCount: multiSelect ? values.length : 1 }, ...(options ?? {}) } as any,
+			{ quoted }
+		)
+	const sendAudioSticker = (jid: string, content: any = {}, options?: any, quoted?: WAMessage) =>
+		sendMessage(jid, { audioSticker: content, ...(options ?? {}) } as any, { quoted })
+	const sendQuiz = (
+		jid: string,
+		name: string,
+		values: string[] = [],
+		answer: string,
+		options?: any,
+		quoted?: WAMessage
+	) =>
+		sendMessage(
+			jid,
+			{
+				poll: { name, values, selectableCount: 1, type: 'QUIZ', answer: { optionName: answer } },
+				...(options ?? {})
+			} as any,
+			{ quoted }
+		)
+
 	return {
 		...sock,
 		sendMessageAck,
@@ -2656,6 +2725,15 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 		setCallStanzaHandler,
 		fetchMessageHistory,
 		requestPlaceholderResend,
-		messageRetryManager
+		messageRetryManager,
+		sendText,
+		sendImage,
+		sendVideo,
+		sendAudio,
+		sendLocation,
+		sendPoll,
+		sendImagePoll,
+		sendAudioSticker,
+		sendQuiz
 	}
 }

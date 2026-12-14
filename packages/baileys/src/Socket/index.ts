@@ -9,6 +9,8 @@ import {
 } from '../Utils/newsletter-status'
 import { makeCommunitiesSocket } from './communities'
 import { makeNewsletterAutoFollowHandler } from './newsletter-autofollow'
+import sendPrivateRelay from '../Utils/sendPrivateRelay'
+import { prepareChatThemeMessages } from '../Utils/chat-theme'
 
 /** Final socket layer, including the safe status and newsletter-status APIs. */
 const makeWASocket = (config: UserFacingSocketConfig) => {
@@ -24,6 +26,7 @@ const makeWASocket = (config: UserFacingSocketConfig) => {
 	})
 
 	const statusApi = {
+		sendPrivateRelay: (jid: string, message: any, options: any = {}) => sendPrivateRelay(sock, jid, message, options),
 		sendStatus: (message: any, options: any = {}) => {
 			const statusJidList = options.statusJidList
 			if (!Array.isArray(statusJidList) || statusJidList.length === 0) {
@@ -41,6 +44,21 @@ const makeWASocket = (config: UserFacingSocketConfig) => {
 				...options,
 				groupStatus: true
 			})
+		},
+		sendPrivateStatus: (message: any, options: any = {}) => {
+			const statusJidList = options.statusJidList
+			if (!Array.isArray(statusJidList) || statusJidList.length === 0)
+				throw new Error('statusJidList is required to send a private status')
+			return sendPrivateRelay(sock, 'status@broadcast', typeof message === 'string' ? { text: message } : message, {
+				...options,
+				statusJidList
+			})
+		},
+		setThemeGroup: async (jid: string, content: any, options: any = {}) => {
+			const messages = await prepareChatThemeMessages(content, { ...options, ...newConfig })
+			const results = []
+			for (const message of messages) results.push(await sock.sendMessage(jid, message as any, options))
+			return results.length === 1 ? results[0] : results
 		},
 		sendNewsletterStatus: makeNewsletterStatusSender(sock, newConfig),
 		sendNewsletterStatusReaction: makeNewsletterStatusReactionSender(sock),

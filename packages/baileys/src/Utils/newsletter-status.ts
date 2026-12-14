@@ -322,7 +322,12 @@ type NewsletterStatusReactionOptions = {
 	reaction?: string
 }
 
-export const buildNewsletterStatusReactionNode = ({ jid, messageId, parentServerId, reaction }: NewsletterStatusReactionOptions) => {
+export const buildNewsletterStatusReactionNode = ({
+	jid,
+	messageId,
+	parentServerId,
+	reaction
+}: NewsletterStatusReactionOptions) => {
 	assertNewsletterJid(jid)
 	if (!messageId) throw new TypeError('Newsletter status reaction messageId is required')
 	if (!isPresent(parentServerId)) throw new TypeError('Newsletter status reaction requires parentServerId')

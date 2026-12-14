@@ -1,4 +1,5 @@
 // @ts-nocheck
+/* eslint-disable padding-line-between-statements */
 import { Boom } from '@hapi/boom'
 import { spawn } from 'child_process'
 import { randomUUID } from 'crypto'

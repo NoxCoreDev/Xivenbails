@@ -1,7 +1,8 @@
 // @ts-nocheck
+/* eslint-disable padding-line-between-statements */
 import { randomBytes, createHash } from 'node:crypto'
-import { Curve, signedKeyPair } from './crypto'
 import * as Defaults from '../Defaults'
+import { Curve, signedKeyPair } from './crypto'
 
 const EXIST_URL = 'https://v.whatsapp.net/v2/exist'
 const GRAPHQL_URL = 'https://graph.whatsapp.com/graphql'

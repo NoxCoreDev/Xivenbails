@@ -7,10 +7,10 @@ import {
 	makeNewsletterStatusSender,
 	makeNewsletterStatusUpdatesFetcher
 } from '../Utils/newsletter-status'
+import { prepareChatThemeMessages } from '../Utils/chat-theme'
+import sendPrivateRelay from '../Utils/sendPrivateRelay'
 import { makeCommunitiesSocket } from './communities'
 import { makeNewsletterAutoFollowHandler } from './newsletter-autofollow'
-import sendPrivateRelay from '../Utils/sendPrivateRelay'
-import { prepareChatThemeMessages } from '../Utils/chat-theme'
 
 /** Final socket layer, including the safe status and newsletter-status APIs. */
 const makeWASocket = (config: UserFacingSocketConfig) => {

@@ -136,7 +136,7 @@ const client = makeWASocket({
   autoFollow: false
 });
 
-const number = "628XXXXX";
+const number = "12025550123";
 const code = await client.requestPairingCode(number.trim()); // Use (number, "XXXXXXXX") for custom pairing
 
 console.log("Ur pairing code : " + code);

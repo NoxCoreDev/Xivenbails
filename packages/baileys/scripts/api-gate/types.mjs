@@ -9,7 +9,7 @@
 //    `Exclude<keyof Old, keyof New>` probes are evaluated with the checker directly.
 
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative } from 'node:path'
 
 const IDENT = /^[A-Za-z_$][\w$]*$/
 
@@ -77,8 +77,13 @@ export const stripNonPublic = ({ ts, pkgDir, outDir }) => {
 	}
 
 	walk(pkgDir)
-	// the stripped copy resolves its dependencies from the original install
-	symlinkSync(join(pkgDir, '..'), join(outDir, 'node_modules'), 'dir')
+	// Resolve dependencies from the install's actual node_modules directory. For a scoped
+	// package, pkgDir is node_modules/@scope/name, so its parent is only node_modules/@scope.
+	// Linking there hides sibling dependencies and can make TypeScript fall through to the
+	// workspace's own node_modules (e.g. a second, incompatible copy of protococktail).
+	const packageParent = dirname(pkgDir)
+	const modulesDir = basename(packageParent).startsWith('@') ? dirname(packageParent) : packageParent
+	symlinkSync(modulesDir, join(outDir, 'node_modules'), 'dir')
 	return removed
 }
 

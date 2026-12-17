@@ -99,6 +99,16 @@ try {
     return `${prefix}o.longs === String ? longToString(m.${field}${unsignedArg}) : o.longs === Number ? longToNumber(m.${field}${unsignedArg}) : m.${field};`
   })
 
+  // WhatsApp moved this field from tag 114 in the older public schema to tag 115.
+  // Keep decoding historical messages while encoding with the current tag from WAProto.proto.
+  const pollFieldMatch = /([ \t]*)case 115: \{\n([ \t]*)m\.pollResultSnapshotMessageV3 =/
+  const pollAliasMatch = /([ \t]*)case 114:\n\1case 115: \{\n[ \t]*m\.pollResultSnapshotMessageV3 =/
+  if (!pollAliasMatch.test(content) && pollFieldMatch.test(content)) {
+    content = content.replace(pollFieldMatch, '$1case 114:\n$1case 115: {\n$2m.pollResultSnapshotMessageV3 =')
+  } else if (!pollAliasMatch.test(content) && !content.includes('m.pollResultSnapshotMessageV3 =')) {
+    throw new Error('Unable to preserve the historical pollResultSnapshotMessageV3 field tag')
+  }
+
   writeFileSync(filePath, content, 'utf8')
   console.log(`✅ Fixed imports in ${filePath}`)
 } catch (error) {

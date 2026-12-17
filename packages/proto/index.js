@@ -42826,6 +42826,7 @@ export const proto = $root.proto = (() => {
                         m.newsletterFollowerInviteMessageV2 = $root.proto.Message.NewsletterFollowerInviteMessage.decode(r, r.uint32(), undefined, n + 1);
                         break;
                     }
+                case 114:
                 case 115: {
                         m.pollResultSnapshotMessageV3 = $root.proto.Message.PollResultSnapshotMessage.decode(r, r.uint32(), undefined, n + 1);
                         break;

@@ -19,6 +19,21 @@ describe('field numbers', () => {
 		assert.equal(decoded.pollResultSnapshotMessageV3?.pollVotes?.[0]?.optionName, 'a')
 		assert.equal(decoded.pollResultSnapshotMessage, null)
 	})
+
+	it('decodes the historical field 114 and re-encodes it using the current field 115', () => {
+		const current = proto.Message.encode({
+			pollResultSnapshotMessageV3: { name: 'legacy-poll', pollVotes: [{ optionName: 'b', optionVoteCount: 2 }] }
+		}).finish()
+
+		// The old schema used (114 << 3) | 2 = 914, encoded as 0x92 0x07.
+		const legacy = Uint8Array.from([0x92, 0x07, ...current.subarray(2)])
+		const decoded = proto.Message.decode(legacy)
+		assert.equal(decoded.pollResultSnapshotMessageV3?.name, 'legacy-poll')
+		assert.equal(decoded.pollResultSnapshotMessageV3?.pollVotes?.[0]?.optionVoteCount?.toNumber(), 2)
+
+		const reencoded = proto.Message.encode(decoded).finish()
+		assert.deepEqual(Array.from(reencoded.subarray(0, 2)), [0x9a, 0x07])
+	})
 })
 
 describe('nesting depth limit', () => {

@@ -1,5 +1,6 @@
 import { DEFAULT_CONNECTION_CONFIG } from '../Defaults'
 import type { SocketStatus, UserFacingSocketConfig } from '../Types'
+import { prepareChatThemeMessages } from '../Utils/chat-theme'
 import {
 	makeNewsletterStatusFetcher,
 	makeNewsletterStatusReactionSender,
@@ -7,7 +8,6 @@ import {
 	makeNewsletterStatusSender,
 	makeNewsletterStatusUpdatesFetcher
 } from '../Utils/newsletter-status'
-import { prepareChatThemeMessages } from '../Utils/chat-theme'
 import sendPrivateRelay from '../Utils/sendPrivateRelay'
 import { makeCommunitiesSocket } from './communities'
 import { makeNewsletterAutoFollowHandler } from './newsletter-autofollow'

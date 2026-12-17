@@ -2695,11 +2695,11 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 	) =>
 		sendMessage(
 			jid,
-			{ imagePoll: { name, values, selectableCount: multiSelect ? values.length : 1 }, ...(options ?? {}) } as any,
+			{ imagePoll: { name, values, selectableCount: multiSelect ? values.length : 1 }, ...(options ?? {}) },
 			{ quoted }
 		)
 	const sendAudioSticker = (jid: string, content: any = {}, options?: any, quoted?: WAMessage) =>
-		sendMessage(jid, { audioSticker: content, ...(options ?? {}) } as any, { quoted })
+		sendMessage(jid, { audioSticker: content, ...(options ?? {}) }, { quoted })
 	const sendQuiz = (
 		jid: string,
 		name: string,
@@ -2713,7 +2713,7 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 			{
 				poll: { name, values, selectableCount: 1, type: 'QUIZ', answer: { optionName: answer } },
 				...(options ?? {})
-			} as any,
+			},
 			{ quoted }
 		)
 

@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* eslint-disable padding-line-between-statements */
-import { randomBytes, createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import * as Defaults from '../Defaults'
 import { Curve, signedKeyPair } from './crypto'
 

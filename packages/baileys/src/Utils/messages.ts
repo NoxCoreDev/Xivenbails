@@ -29,6 +29,7 @@ import type {
 } from '../Types'
 import { WAMessageStatus, WAProto } from '../Types'
 import { isJidGroup, isJidNewsletter, isJidStatusBroadcast, jidNormalizedUser } from '../WABinary'
+import { convertToOggOpus } from './audio-sticker'
 import { sha256 } from './crypto'
 import { generateMessageIDV2, getKeyAuthor, unixTimestampSeconds } from './generics'
 import { hasGroupStatusWrapper, isGroupStatusAddon, wrapGroupStatusMessage } from './group-status'
@@ -49,14 +50,13 @@ import {
 	getAudioWaveform,
 	getRawMediaUploadData,
 	getStream,
-	toBuffer,
-	type MediaDownloadOptions
+	type MediaDownloadOptions,
+	toBuffer
 } from './messages-media'
 import { registerNewsletterMediaHandle } from './newsletter-media'
-import { shouldIncludeReportingToken } from './reporting-utils'
-import { makeSticker, isLikelyVideoBuffer } from './sticker'
 import { buildSplitPayment } from './payment-messages'
-import { convertToOggOpus } from './audio-sticker'
+import { shouldIncludeReportingToken } from './reporting-utils'
+import { isLikelyVideoBuffer, makeSticker } from './sticker'
 
 type ExtractByKey<T, K extends PropertyKey> = T extends Record<K, any> ? T : never
 type RequireKey<T, K extends keyof T> = T & {

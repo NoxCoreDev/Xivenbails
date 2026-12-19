@@ -163,7 +163,15 @@ runs:
 
     - name: Install dependencies
       shell: bash
-      run: pnpm install --frozen-lockfile
+      run: |
+        if [ "${{ steps.detect.outputs.changed }}" = "true" ]; then
+          # The root postinstall builds libsignal, which imports the core package.
+          # When the bridge is being built from source, defer lifecycle scripts
+          # until the core artifacts exist below.
+          pnpm install --frozen-lockfile --ignore-scripts
+        else
+          pnpm install --frozen-lockfile
+        fi
 
     - name: Build the bridge from source
       if: steps.detect.outputs.changed == 'true'

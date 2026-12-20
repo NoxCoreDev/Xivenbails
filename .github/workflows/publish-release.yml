@@ -4,6 +4,13 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version Baileys à publier'
+        required: true
+        default: '1.1.0'
+        type: string
 
 permissions:
   contents: write
@@ -38,7 +45,13 @@ jobs:
       - name: Verify tag matches package version
         run: |
           pkg_version="$(node -p "require('./packages/baileys/package.json').version")"
-          if [[ "$GITHUB_REF_NAME" != "v$pkg_version" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            requested_version="${{ inputs.version }}"
+            if [[ "$requested_version" != "$pkg_version" ]]; then
+              echo "::error::La version demandée ($requested_version) ne correspond pas au package ($pkg_version)."
+              exit 1
+            fi
+          elif [[ "$GITHUB_REF_NAME" != "v$pkg_version" ]]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match baileys package version $pkg_version."
             exit 1
           fi
@@ -126,12 +139,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          tag: ${{ github.ref }}
+          tag: v${{ inputs.version || github.ref_name }}
           commitish: ${{ github.sha }}
-          name: ${{ github.ref_name }}
+          name: v${{ inputs.version || github.ref_name }}
           body: ${{ steps.generate_changelog.outputs.changelog }}
           draft: false
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(inputs.version || github.ref_name, '-') }}
           files: >
             packages/baileys/baileys.tgz
           gzip: folders

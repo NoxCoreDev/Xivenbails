@@ -78,6 +78,19 @@ export type InteractiveCarouselOptions = {
 }
 
 /**
+ * A Bloks widget embedded in an `interactiveMessage`.
+ *
+ * For A2UI menus, set `type` to `im_a2ui` and provide the A2UI surface as
+ * an object (it will be serialised) or as an already serialised JSON string.
+ */
+export type BloksWidgetOptions = {
+	uuid?: string
+	type: string
+	data: string | Record<string, unknown>
+	fallback?: string
+}
+
+/**
  * An `interactiveMessage`. Set exactly one of `nativeFlow` or `carousel`.
  *
  * @example
@@ -100,6 +113,7 @@ export type InteractiveMessageOptions = {
 	body?: string
 	footer?: string
 	header?: InteractiveHeader
+	bloksWidget?: BloksWidgetOptions
 	nativeFlow?: NativeFlowOptions
 	carousel?: InteractiveCarouselOptions
 }

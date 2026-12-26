@@ -1,7 +1,12 @@
 import P from 'pino'
 import { proto } from '../../../WAProto/index.js'
 import type { AnyMessageContent, MessageContentGenerationOptions, WAMessage } from '../../Types'
-import { getBizNodeForMessage, getInteractiveResponse, getNativeFlowName } from '../../Utils/interactive-messages'
+import {
+	buildA2UIWidget,
+	getBizNodeForMessage,
+	getInteractiveResponse,
+	getNativeFlowName
+} from '../../Utils/interactive-messages'
 import { generateWAMessageContent, getContentType } from '../../Utils/messages'
 
 const logger = P({ level: 'silent' })
@@ -40,6 +45,33 @@ describe('interactive message generation', () => {
 			display_text: 'Small',
 			id: 'size_s'
 		})
+	})
+
+	it('builds an im_a2ui bloksWidget alongside native flow controls', async () => {
+		const surface = {
+			version: 'v0.9',
+			createSurface: {
+				surfaceId: 'starcore-widget=',
+				catalogId: 'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json',
+				components: [{ id: 'root', component: 'Column', children: ['title'] }]
+			}
+		}
+
+		const msg = await generate({
+			interactive: {
+				bloksWidget: buildA2UIWidget(surface, { fallback: 'fallback' }),
+				nativeFlow: {
+					messageParamsJson: JSON.stringify({ limited_time_offer: { text: 'SyncboT' } }),
+					buttons: [{ type: 'single_select', title: 'Open', sections: [{ rows: [{ id: 'ping', title: '.ping' }] }] }]
+				}
+			}
+		})
+
+		const widget = msg.interactiveMessage!.bloksWidget!
+		expect(widget.type).toBe('im_a2ui')
+		expect(widget.fallback).toBe('fallback')
+		expect(JSON.parse(widget.data!)).toEqual(surface)
+		expect(msg.interactiveMessage!.nativeFlowMessage?.buttons?.[0]?.name).toBe('single_select')
 	})
 
 	it('builds call-to-action button params with the names WA Web reads', async () => {

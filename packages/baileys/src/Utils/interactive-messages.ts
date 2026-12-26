@@ -2,6 +2,7 @@ import { Boom } from '@hapi/boom'
 import { proto } from 'protococktail'
 import type {
 	ButtonsHeader,
+	BloksWidgetOptions,
 	InteractiveHeader,
 	InteractiveMessageOptions,
 	InteractiveResponse,
@@ -66,6 +67,31 @@ export type InteractiveMediaPreparer = (
 		| { video: WAMediaUpload }
 		| { document: WAMediaUpload; mimetype: string; fileName?: string }
 ) => Promise<WAMessageContent>
+
+/** Builds the protobuf payload for an interactive Bloks widget. */
+export const buildBloksWidget = (widget: BloksWidgetOptions): proto.Message.InteractiveMessage.IBloksWidget => {
+	if (!widget.type.trim()) {
+		throw new Boom('bloksWidget.type must not be empty', { statusCode: 400 })
+	}
+
+	const data = typeof widget.data === 'string' ? widget.data : JSON.stringify(widget.data)
+	if (!data) {
+		throw new Boom('bloksWidget.data must be a JSON string or object', { statusCode: 400 })
+	}
+
+	return {
+		uuid: widget.uuid,
+		type: widget.type,
+		data,
+		fallback: widget.fallback
+	}
+}
+
+/** Builds an `im_a2ui` Bloks widget for WhatsApp A2UI surfaces. */
+export const buildA2UIWidget = (
+	data: string | Record<string, unknown>,
+	options: Omit<BloksWidgetOptions, 'type' | 'data'> = {}
+): proto.Message.InteractiveMessage.IBloksWidget => buildBloksWidget({ ...options, type: 'im_a2ui', data })
 
 /** Builds the proto of one native flow button */
 export const buildNativeFlowButton = (
@@ -203,6 +229,9 @@ export const buildInteractiveMessage = async (
 	}
 
 	const message: proto.Message.IInteractiveMessage = {}
+	if (options.bloksWidget) {
+		message.bloksWidget = buildBloksWidget(options.bloksWidget)
+	}
 	if (options.header) {
 		message.header = await buildInteractiveHeader(options.header, prepareMedia)
 	}
